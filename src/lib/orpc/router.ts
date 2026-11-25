@@ -1,4 +1,5 @@
 import { academicYearProcedures } from "@/features/academic-years/year.procedures";
+import { authProcedures } from "@/features/auth/auth.procedures";
 import { batchProcedures } from "@/features/batch/batch.procedures,";
 import { classProcedures } from "@/features/class/class.procedures";
 import { enrollmentProcedures } from "@/features/enrollment/enrollment.procedures";
@@ -10,6 +11,7 @@ import { subjectProcedures } from "@/features/subjects/subject.procedures";
 import { teacherProcedures } from "@/features/teachers/teachers.procedures";
 
 export const router = {
+  auth: authProcedures,
   academicYear: academicYearProcedures,
   batch: batchProcedures,
   medium: mediumProcedures,

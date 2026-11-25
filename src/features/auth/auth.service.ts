@@ -2,7 +2,6 @@ import "server-only";
 
 import { AuthRepository } from "./auth.repository";
 import { ILoginData } from "./auth.types";
-import { ApiError } from "@/lib/ApiError";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import {
   calculateRefreshTokenExpiry,
@@ -12,6 +11,14 @@ import {
 } from "@/lib/auth/refresh-token";
 import { createAccessToken } from "@/lib/auth/jwt";
 import { REFRESH_TOKEN_DAYS } from "@/lib/auth/constants";
+import {
+  invalidCredentialsError,
+  invalidRefreshTokenError,
+  refreshTokenExpiredError,
+  somethingWendWrongError,
+  usernamePasswordRequiredError,
+  usernameTakenError,
+} from "./auth.errors";
 
 export class AuthService {
   constructor(private repository: AuthRepository) {}
@@ -22,12 +29,16 @@ export class AuthService {
   }> {
     const { username, password } = data;
 
-    if (!username || !password) throw new ApiError(400, "Username and Password are required");
+    if (!username || !password) throw new usernamePasswordRequiredError();
 
     const isUsernameAvailable = await this.repository.isUsernameAvailable(username);
-    console.log("isUsernameAvailable", isUsernameAvailable);
     if (!isUsernameAvailable) {
-      throw new ApiError(400, "Username already taken");
+      throw new usernameTakenError();
+    }
+
+    const firstUser = await this.repository.isFirstUser();
+    if (!firstUser) {
+      throw new somethingWendWrongError();
     }
 
     const passwordHash = await hashPassword(password);
@@ -55,13 +66,13 @@ export class AuthService {
   }> {
     const { username, password } = data;
 
-    if (!username || !password) throw new ApiError(400, "Username and Password are required");
+    if (!username || !password) throw new usernamePasswordRequiredError();
 
     const user = await this.repository.getUserForLogin(username);
-    if (!user) throw new ApiError(401, "Invalid credentials");
+    if (!user) throw new invalidCredentialsError();
 
     const isPasswordValid = await verifyPassword(password, user.passwordHash);
-    if (!isPasswordValid) throw new ApiError(401, "Invalid credentials");
+    if (!isPasswordValid) throw new invalidCredentialsError();
 
     if (!user.isActive) {
       return { accessToken: null, refreshToken: null, active: false };
@@ -81,14 +92,14 @@ export class AuthService {
     refreshToken: string | null;
     active: boolean;
   }> {
-    if (!refreshToken) throw new ApiError(401, "Refresh token required");
+    if (!refreshToken) throw new refreshTokenExpiredError();
 
     const refreshTokenHash = hashRefreshToken(refreshToken);
 
     const user = await this.repository.getUserByRefreshToken(refreshTokenHash);
 
     if (!user || !user.refreshTokenExpiresAt) {
-      throw new ApiError(401, "Invalid or expired refresh token");
+      throw new invalidRefreshTokenError();
     }
 
     if (!user.isActive) {
@@ -97,7 +108,7 @@ export class AuthService {
 
     const isExpired = isRefreshTokenExpired(user.refreshTokenExpiresAt);
     if (isExpired) {
-      throw new ApiError(401, "Invalid or expired refresh token");
+      throw new invalidRefreshTokenError();
     }
 
     const newAccessToken = await createAccessToken({ username: user.username, role: user.role });

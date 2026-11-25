@@ -4,7 +4,7 @@ import { clearAuthCookiesOnResponse, setAuthCookiesOnResponse } from "@/lib/auth
 import { verifyAccessToken } from "@/lib/auth/jwt";
 import { authService } from "@/features/auth";
 
-const PUBLIC_PATHS = ["/login"];
+const PUBLIC_PATHS = ["/login", "/api/rpc/auth/login", "/api/rpc/auth/register", "/api/rpc/auth/logout"];
 
 function isPublicPath(pathname: string) {
   return PUBLIC_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));

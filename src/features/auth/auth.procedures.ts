@@ -25,6 +25,10 @@ const authProcedure = publicProcedure.errors({
 });
 
 export const authProcedures = {
+  isFirst: authProcedure.handler(() => {
+    return authService.isFirstUser();
+  }),
+
   login: authProcedure.input(authSchema).handler(async ({ input }) => {
     const { accessToken, refreshToken, active } = await authService.login({
       username: input.username,

@@ -23,6 +23,10 @@ import {
 export class AuthService {
   constructor(private repository: AuthRepository) {}
 
+  async isFirstUser(): Promise<boolean> {
+    return this.repository.isFirstUser();
+  }
+
   async registerAdmin(data: ILoginData): Promise<{
     accessToken: string | null;
     refreshToken: string | null;
@@ -36,7 +40,7 @@ export class AuthService {
       throw new usernameTakenError();
     }
 
-    const firstUser = await this.repository.isFirstUser();
+    const firstUser = await this.isFirstUser();
     if (!firstUser) {
       throw new somethingWendWrongError();
     }

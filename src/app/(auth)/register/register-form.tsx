@@ -16,7 +16,7 @@ import PasswordInput from "../_components/password-input";
 import Link from "next/link";
 import z from "zod";
 
-export function RegisterForm() {
+export function RegisterForm({ isAdmin }: { isAdmin: boolean }) {
   const form = useForm({
     defaultValues: {
       username: "",
@@ -72,7 +72,7 @@ export function RegisterForm() {
     <div className="flex w-full h-dvh items-center justify-center">
       <Card className="w-full max-w-sm">
         <CardHeader>
-          <CardTitle>Create an Account</CardTitle>
+          <CardTitle>{isAdmin ? "Create Admin Account" : "Create an Account"}</CardTitle>
           <CardDescription>Create a new account to access student management system</CardDescription>
         </CardHeader>
         <CardContent>
@@ -83,7 +83,7 @@ export function RegisterForm() {
                 control={form.control}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel>Username</FieldLabel>
+                    <FieldLabel>{isAdmin ? "Admin Username" : "Username"}</FieldLabel>
                     <InputGroup>
                       <InputGroupInput
                         {...field}
@@ -103,7 +103,7 @@ export function RegisterForm() {
                 control={form.control}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel>Password</FieldLabel>
+                    <FieldLabel>{isAdmin ? "Admin Password" : "Password"}</FieldLabel>
                     <PasswordInput
                       {...field}
                       name="password"
@@ -139,11 +139,13 @@ export function RegisterForm() {
         <CardFooter>
           <Field>
             <Button type="submit" className={"w-full"} disabled={isSubmitting} form="register-form">
-              Create an account
+              {isAdmin ? "Create admin account" : "Create an account"}
             </Button>
-            <FieldDescription className="text-center">
-              Already have an account? <Link href="/login">Login</Link>
-            </FieldDescription>
+            {!isAdmin && (
+              <FieldDescription className="text-center">
+                Already have an account? <Link href="/login">Login</Link>
+              </FieldDescription>
+            )}
           </Field>
         </CardFooter>
       </Card>

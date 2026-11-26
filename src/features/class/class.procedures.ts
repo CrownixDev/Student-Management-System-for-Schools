@@ -28,28 +28,28 @@ const classProcedure = protectedProcedure.errors({
 
 export const classProcedures = {
   getById: classProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["all"]))
     .input(z.object({ id: z.string() }))
     .handler(({ input }) => {
       return classService.getById(input.id);
     }),
 
   getSubjectsById: classProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["all"]))
     .input(z.object({ id: z.string() }))
     .handler(({ input }) => {
       return classService.getSubjectsById(input.id);
     }),
 
   getList: classProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["all"]))
     .input(z.object({ gradeId: z.string() }))
     .handler(({ input }) => {
       return classService.getList(input.gradeId);
     }),
 
   getListWithSubjects: classProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["all"]))
     .input(z.object({ gradeId: z.string() }))
     .handler(({ input }) => {
       return classService.getListWithSubjects(input.gradeId);

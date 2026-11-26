@@ -1,4 +1,5 @@
 import { GraduationCapIcon, NotebookPenIcon, OctagonAlertIcon, Wrench } from "lucide-react";
+import { requireAuthRSC } from "@/lib/auth/authenticate";
 import { Button } from "@/components/shadcn/button";
 import { safe } from "@orpc/client";
 import { rpcClient } from "@/lib/orpc/client";
@@ -9,6 +10,7 @@ import Link from "next/link";
 export const dynamic = "force-dynamic";
 
 export default async function page() {
+  const user = await requireAuthRSC({ requiredRoles: ["all"] });
   const { data: yearList, error, definedError } = await safe(rpcClient.academicYear.getlist({ search: "" }));
 
   if (error) {
@@ -75,12 +77,14 @@ export default async function page() {
                 Exams
               </Link>
             </Button>
-            <Button className="flex w-full py text-2xl h-30 items-center" variant="outline">
-              <Link href={"/setup"} className="flex gap-2 w-full h-full items-center justify-center">
-                <Wrench className="size-7" />
-                Setup
-              </Link>
-            </Button>
+            {(user.role === "admin" || user.role === "mod") && (
+              <Button className="flex w-full py text-2xl h-30 items-center" variant="outline">
+                <Link href={"/setup"} className="flex gap-2 w-full h-full items-center justify-center">
+                  <Wrench className="size-7" />
+                  Setup
+                </Link>
+              </Button>
+            )}
           </nav>
         </div>
       </section>

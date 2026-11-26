@@ -25,7 +25,7 @@ const subjectProcedure = protectedProcedure.errors({
 
 export const subjectProcedures = {
   getListByEnrollmentId: subjectProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["all"]))
     .input(z.object({ id: z.string() }))
     .handler(({ input }) => {
       return subjectService.getListByEnrollmentId(input.id);

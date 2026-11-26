@@ -18,21 +18,21 @@ const batchProcedure = protectedProcedure.errors({
 
 export const batchProcedures = {
   getList: batchProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["all"]))
     .input(z.object({ search: z.string().nullable(), type: z.enum(BatchType) }))
     .handler(async ({ input }) => {
       return batchService.getList({ search: input.search, type: input.type });
     }),
 
   getListItemById: batchProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["all"]))
     .input(z.object({ id: z.string() }))
     .handler(async ({ input }) => {
       return batchService.getListItemById(input.id);
     }),
 
   getById: batchProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["all"]))
     .input(z.object({ id: z.string() }))
     .handler(async ({ input }) => {
       return batchService.getById(input.id);

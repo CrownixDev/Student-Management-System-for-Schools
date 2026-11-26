@@ -17,14 +17,14 @@ const gradeProcedure = protectedProcedure.errors({
 
 export const gradeProcedures = {
   getList: gradeProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["all"]))
     .input(z.object({ search: z.string().nullable(), yearId: z.string() }))
     .handler(({ input }) => {
       return gradesService.getListByYear(input);
     }),
 
   getListItemById: gradeProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["all"]))
     .input(z.object({ gradeId: z.string() }))
     .handler(({ input }) => {
       return gradesService.getListItemById(input.gradeId);

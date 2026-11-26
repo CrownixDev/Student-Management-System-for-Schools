@@ -40,42 +40,42 @@ const examProcedure = protectedProcedure.errors({
 
 export const examProcedures = {
   getList: examProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["all"]))
     .input(z.object({ gradeId: z.string() }))
     .handler(({ input }) => {
       return examService.getList(input.gradeId);
     }),
 
   getListItemById: examProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["all"]))
     .input(z.object({ examId: z.string() }))
     .handler(({ input }) => {
       return examService.getListItemById(input.examId);
     }),
 
   getExamSubjects: examProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["all"]))
     .input(z.object({ examId: z.string() }))
     .handler(({ input }) => {
       return examService.getExamSubjects(input.examId);
     }),
 
   getDataByEnrollmentId: examProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["all"]))
     .input(z.object({ enrollmentId: z.string() }))
     .handler(({ input }) => {
       return examService.getDataByEnrollmentId(input.enrollmentId);
     }),
 
   getTopResults: examProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["all"]))
     .input(z.object({ gradeId: z.string(), examId: z.string() }))
     .handler(({ input }) => {
       return examService.getTopResults(input.gradeId, input.examId);
     }),
 
   getExamDataForClass: examProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["all"]))
     .input(z.object({ classId: z.string(), examId: z.string() }))
     .handler(({ input }) => {
       return examService.getExamDataForClass(input.classId, input.examId);

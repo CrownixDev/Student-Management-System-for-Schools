@@ -64,21 +64,21 @@ export const studentProcedures = {
     }),
 
   getProfileListForClass: studentProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["all"]))
     .input(z.object({ classId: z.string() }))
     .handler(({ input }) => {
       return studentsService.getProfileListForClass(input.classId);
     }),
 
   getListForClassWithSubjects: studentProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["all"]))
     .input(z.object({ classId: z.string() }))
     .handler(({ input }) => {
       return studentsService.getListForClassWithSubjects(input.classId);
     }),
 
   getById: studentProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["all"]))
     .input(z.object({ classId: z.string(), studentId: z.string() }))
     .handler(({ input }) => {
       return studentsService.getById(input.classId, input.studentId);
@@ -112,7 +112,7 @@ export const studentProcedures = {
       return studentsService.delete(input.id);
     }),
 
-  getJsonFields: studentProcedure.use(roleGuard.adaptInput(() => ["admin"])).handler(() => {
+  getJsonFields: studentProcedure.use(roleGuard.adaptInput(() => ["all"])).handler(() => {
     return studentsService.getJsonFields();
   }),
 

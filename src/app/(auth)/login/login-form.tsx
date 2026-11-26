@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/shadcn/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/shadcn/card";
-import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/shadcn/field";
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/shadcn/field";
 import { InputGroup, InputGroupInput } from "@/components/shadcn/input-group";
 import { authSchema } from "@/features/auth/auth.schema";
 import { toast } from "react-toastify";
@@ -12,14 +12,18 @@ import { rpcTanStack } from "@/lib/orpc/client";
 import { isDefinedError } from "@orpc/client";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import PasswordInput from "./password-input";
+import PasswordInput from "../_components/password-input";
+import Link from "next/link";
 import z from "zod";
 
-export function LoginCard() {
+export function LoginForm() {
   const loginMutation = useMutation(
     rpcTanStack.auth.login.mutationOptions({
       onError: (error) => {
         if (isDefinedError(error)) {
+          if (error.code === "ACCOUNT_DEACTIVATED") {
+            redirect("/deactivated");
+          }
           toast.error(error.message);
         } else {
           toast.error("Unknown error occured");
@@ -81,7 +85,12 @@ export function LoginCard() {
                 control={form.control}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel>Password</FieldLabel>
+                    <div className="flex items-center">
+                      <FieldLabel htmlFor="password">Password</FieldLabel>
+                      <a href="#" className="ml-auto inline-block text-sm underline-offset-4 hover:underline">
+                        Forgot your password?
+                      </a>
+                    </div>
                     <PasswordInput
                       {...field}
                       name="password"
@@ -97,9 +106,14 @@ export function LoginCard() {
           </form>
         </CardContent>
         <CardFooter>
-          <Button disabled={isSubmitting} type="submit" className={"w-full"} form="login-form">
-            Login
-          </Button>
+          <Field>
+            <Button disabled={isSubmitting} type="submit" className={"w-full"} form="login-form">
+              Login
+            </Button>
+            <FieldDescription className="text-center">
+              Don&apos;t have an account? <Link href="/register">Register</Link>
+            </FieldDescription>
+          </Field>
         </CardFooter>
       </Card>
     </div>

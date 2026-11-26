@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/shadcn/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/shadcn/card";
-import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/shadcn/field";
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/shadcn/field";
 import { InputGroup, InputGroupInput } from "@/components/shadcn/input-group";
 import { authRegisterSchema } from "@/features/auth/auth.schema";
 import { toast } from "react-toastify";
@@ -12,22 +12,11 @@ import { rpcTanStack } from "@/lib/orpc/client";
 import { isDefinedError } from "@orpc/client";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import PasswordInput from "./password-input";
+import PasswordInput from "../_components/password-input";
+import Link from "next/link";
 import z from "zod";
 
-export function RegisterCard() {
-  const registerMutation = useMutation(
-    rpcTanStack.auth.register.mutationOptions({
-      onError: (error) => {
-        if (isDefinedError(error)) {
-          toast.error(error.message);
-        } else {
-          toast.error("Unknown error occured");
-        }
-      },
-    }),
-  );
-
+export function RegisterForm() {
   const form = useForm({
     defaultValues: {
       username: "",
@@ -36,6 +25,27 @@ export function RegisterCard() {
     },
     resolver: zodResolver(authRegisterSchema),
   });
+
+  const registerMutation = useMutation(
+    rpcTanStack.auth.register.mutationOptions({
+      onError: (error) => {
+        if (isDefinedError(error)) {
+          switch (error.code) {
+            case "USERNAME_TAKEN":
+              form.setError("username", { message: "Username not available" });
+              return;
+            case "ACCOUNT_DEACTIVATED":
+              toast.info("Account created successfully");
+              redirect("/deactivated");
+            default:
+              toast.error(error.message);
+          }
+        } else {
+          toast.error("Unknown error occured");
+        }
+      },
+    }),
+  );
 
   async function handleSubmit(formData: z.infer<typeof authRegisterSchema>) {
     if (formData.password !== formData.confirmPassword) {
@@ -62,8 +72,8 @@ export function RegisterCard() {
     <div className="flex w-full h-dvh items-center justify-center">
       <Card className="w-full max-w-sm">
         <CardHeader>
-          <CardTitle>Create Admin Account</CardTitle>
-          <CardDescription>Create a new admin account</CardDescription>
+          <CardTitle>Create an Account</CardTitle>
+          <CardDescription>Create a new account to access student management system</CardDescription>
         </CardHeader>
         <CardContent>
           <form id="register-form" onSubmit={form.handleSubmit(handleSubmit)}>
@@ -127,9 +137,14 @@ export function RegisterCard() {
           </form>
         </CardContent>
         <CardFooter>
-          <Button type="submit" className={"w-full"} disabled={isSubmitting} form="register-form">
-            Create admin account
-          </Button>
+          <Field>
+            <Button type="submit" className={"w-full"} disabled={isSubmitting} form="register-form">
+              Create an account
+            </Button>
+            <FieldDescription className="text-center">
+              Already have an account? <Link href="/login">Login</Link>
+            </FieldDescription>
+          </Field>
         </CardFooter>
       </Card>
     </div>

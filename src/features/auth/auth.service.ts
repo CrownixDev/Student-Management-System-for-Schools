@@ -15,7 +15,6 @@ import {
   invalidCredentialsError,
   invalidRefreshTokenError,
   refreshTokenExpiredError,
-  somethingWendWrongError,
   usernamePasswordRequiredError,
   usernameTakenError,
 } from "./auth.errors";
@@ -27,9 +26,10 @@ export class AuthService {
     return this.repository.isFirstUser();
   }
 
-  async registerAdmin(data: ILoginData): Promise<{
+  async register(data: ILoginData): Promise<{
     accessToken: string | null;
     refreshToken: string | null;
+    active?: boolean;
   }> {
     const { username, password } = data;
 
@@ -41,12 +41,10 @@ export class AuthService {
     }
 
     const firstUser = await this.isFirstUser();
-    if (!firstUser) {
-      throw new somethingWendWrongError();
-    }
 
+    const role = firstUser ? "admin" : "class_teacher";
     const passwordHash = await hashPassword(password);
-    const accessToken = await createAccessToken({ username, role: "admin" });
+    const accessToken = await createAccessToken({ username, role });
     const refreshToken = generateRefreshToken();
     const refreshTokenHash = hashRefreshToken(refreshToken);
     const refreshTokenExpiresAt = calculateRefreshTokenExpiry(REFRESH_TOKEN_DAYS);
@@ -58,9 +56,15 @@ export class AuthService {
         refreshToken: refreshTokenHash,
         refreshTokenExpiresAt,
       },
-      "admin",
+      role,
+      firstUser,
     );
-    return { accessToken, refreshToken };
+
+    if (firstUser) {
+      return { accessToken, refreshToken };
+    } else {
+      return { accessToken: null, refreshToken: null, active: false };
+    }
   }
 
   async login(data: ILoginData): Promise<{

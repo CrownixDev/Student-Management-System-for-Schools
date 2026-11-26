@@ -47,12 +47,15 @@ export const authProcedures = {
   }),
 
   register: authProcedure.input(authSchema).handler(async ({ input }) => {
-    const { accessToken, refreshToken } = await authService.registerAdmin({
+    const { accessToken, refreshToken, active } = await authService.register({
       username: input.username,
       password: input.password,
     });
 
     if (!refreshToken || !accessToken) {
+      if (!active) {
+        throw new accountDeactivatedError();
+      }
       throw new somethingWendWrongError();
     }
 

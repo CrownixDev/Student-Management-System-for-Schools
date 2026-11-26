@@ -42,6 +42,7 @@ export class AuthRepository {
   async registerUser(
     data: IUserRegisterData & { refreshToken: string; refreshTokenExpiresAt: string },
     role: UserRole,
+    isActive: boolean = false,
   ) {
     const { username, password, refreshToken, refreshTokenExpiresAt } = data;
 
@@ -52,6 +53,7 @@ export class AuthRepository {
         passwordHash: password,
         refreshTokenHash: refreshToken,
         refreshTokenExpiresAt,
+        isActive,
       },
     });
   }

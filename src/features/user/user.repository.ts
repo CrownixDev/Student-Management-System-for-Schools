@@ -30,4 +30,16 @@ export class UserRepository {
       select: userSelect,
     });
   }
+
+  async getByUsername(username: string) {
+    return prisma.user.findUnique({
+      where: { username },
+      select: {
+        id: true,
+        isActive: true,
+        teacherId: true,
+        role: true,
+      },
+    });
+  }
 }

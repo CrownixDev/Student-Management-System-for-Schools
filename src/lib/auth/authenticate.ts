@@ -8,71 +8,15 @@ import { clearAuthCookies, setAuthCookies } from "./cookies";
 import { verifyAccessToken } from "./jwt";
 import { authService } from "@/features/auth";
 import { UserRole } from "@/generated/prisma/enums";
+import { IUserRoles } from "../types";
+import { rpcClient } from "../orpc/client";
+import { IUserAllowList } from "@/features/user";
+import { safe } from "@orpc/client";
 
 export type AuthPayload = {
   username: string;
   role: UserRole;
 };
-
-/**
- * Reads and verifies the access token only. No refreshing
- */
-export async function getAuthPayload(): Promise<AuthPayload | null> {
-  const cookieStore = await cookies();
-
-  const accessToken = cookieStore.get(ACCESS_TOKEN_COOKIE)?.value;
-  if (!accessToken) {
-    return null;
-  }
-
-  try {
-    const payload = await verifyAccessToken(accessToken);
-    return {
-      username: payload.sub,
-      role: payload.role,
-    };
-  } catch {
-    return null;
-  }
-}
-
-function checkRoles(user: AuthPayload, requiredRoles: UserRole[]): boolean {
-  let hasAccess = false;
-
-  if (user.role === "admin") {
-    hasAccess = true;
-  }
-
-  if (requiredRoles.length === 0) {
-    hasAccess = true;
-  }
-
-  if (requiredRoles.includes(user.role)) {
-    hasAccess = true;
-  }
-  return hasAccess;
-}
-
-type RequireAuthType = {
-  requiredRoles?: UserRole[];
-};
-/**
- * RSC authentication and authorization guard.
- * This will refresh the token using `proxy.ts`
- * and check whether the user has the required roles and permissions */
-export async function requireAuthRSC({ requiredRoles = [] }: RequireAuthType): Promise<AuthPayload> {
-  const user = await getAuthPayload();
-
-  if (!user) {
-    return redirect("/login");
-  }
-
-  if (!checkRoles(user, requiredRoles)) {
-    return redirect("/login");
-  }
-
-  return user;
-}
 
 export async function authenticateWithRefresh(): Promise<AuthPayload | null> {
   const cookieStore = await cookies();
@@ -114,6 +58,83 @@ export async function authenticateWithRefresh(): Promise<AuthPayload | null> {
     await clearAuthCookies();
     return null;
   }
+}
+
+/**
+ * Reads and verifies the access token only. No refreshing
+ */
+export async function getAuthPayload(): Promise<AuthPayload | null> {
+  const cookieStore = await cookies();
+
+  const accessToken = cookieStore.get(ACCESS_TOKEN_COOKIE)?.value;
+  if (!accessToken) {
+    return null;
+  }
+
+  try {
+    const payload = await verifyAccessToken(accessToken);
+    return {
+      username: payload.sub,
+      role: payload.role,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function checkRoles(user: AuthPayload, requiredRoles: IUserRoles): boolean {
+  let hasAccess = false;
+
+  if (user.role === "admin") {
+    hasAccess = true;
+  }
+
+  if (requiredRoles.includes(user.role)) {
+    hasAccess = true;
+  }
+
+  if (requiredRoles.includes("all")) {
+    hasAccess = true;
+  }
+
+  return hasAccess;
+}
+
+type RequireAuthType = {
+  requiredRoles?: IUserRoles;
+};
+
+/**
+ * RSC authentication and authorization guard.
+ * This will refresh the token using `proxy.ts`
+ * and check whether the user has the required roles and permissions */
+export async function requireAuthRSC({
+  requiredRoles = [],
+}: RequireAuthType): Promise<AuthPayload & Partial<IUserAllowList>> {
+  const user = await getAuthPayload();
+
+  if (!user) {
+    redirect("/login");
+  }
+
+  if (!checkRoles(user, requiredRoles)) {
+    redirect("/forbidden");
+  }
+
+  const {
+    data: allowList,
+    error,
+    definedError,
+  } = await safe(rpcClient.user.getAllowListByUsername({ username: user.username }));
+
+  if (error) {
+    if (!definedError) {
+      redirect("/forbidden");
+    }
+    return { ...user };
+  }
+
+  return { ...user, ...allowList };
 }
 
 /** Server Action authentication and authorization guard.

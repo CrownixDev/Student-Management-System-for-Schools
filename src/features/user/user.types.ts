@@ -33,3 +33,11 @@ export type IUser = StrictOmit<
   classes: UserClass[];
   subjects: UserSubject[];
 };
+
+export interface IUserAllowList {
+  classes: string[];
+  classSubjects: {
+    classId: string;
+    subjectId: string;
+  }[];
+}

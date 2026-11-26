@@ -1,5 +1,5 @@
 import { AuthPayload } from "@/lib/auth/authenticate";
-import { UserRole } from "@/generated/prisma/enums";
+import { IUserRoles } from "@/lib/types";
 import { os } from "@orpc/server";
 
 /**
@@ -12,7 +12,7 @@ export const roleGuard = os
     UNAUTHORIZED: { message: "Authentication required" },
     FORBIDDEN: { message: "You do not have permission to perform this action" },
   })
-  .middleware(async ({ context, next, errors }, input: UserRole[]) => {
+  .middleware(async ({ context, next, errors }, input: IUserRoles) => {
     if (!context.user) {
       throw errors.UNAUTHORIZED();
     }
@@ -20,6 +20,9 @@ export const roleGuard = os
       return next();
     }
     if (input.includes(context.user.role)) {
+      return next();
+    }
+    if (input.includes("all")) {
       return next();
     }
     throw errors.FORBIDDEN();

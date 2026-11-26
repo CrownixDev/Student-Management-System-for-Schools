@@ -1,4 +1,4 @@
-import { SubjectCategory } from "@/generated/prisma/enums";
+import { SubjectCategory, UserRole } from "@/generated/prisma/enums";
 import { UserGetPayload, UserSelect } from "@/generated/prisma/models";
 import { StrictOmit } from "@/lib/utils";
 
@@ -35,6 +35,9 @@ export type IUser = StrictOmit<
 };
 
 export interface IUserAllowList {
+  id: string;
+  role: UserRole;
+  teacherId: string | null;
   classes: string[];
   classSubjects: {
     classId: string;

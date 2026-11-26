@@ -9,9 +9,6 @@ import { verifyAccessToken } from "./jwt";
 import { authService } from "@/features/auth";
 import { UserRole } from "@/generated/prisma/enums";
 import { IUserRoles } from "../types";
-import { rpcClient } from "../orpc/client";
-import { IUserAllowList } from "@/features/user";
-import { safe } from "@orpc/client";
 
 export type AuthPayload = {
   username: string;
@@ -108,9 +105,7 @@ type RequireAuthType = {
  * RSC authentication and authorization guard.
  * This will refresh the token using `proxy.ts`
  * and check whether the user has the required roles and permissions */
-export async function requireAuthRSC({
-  requiredRoles = [],
-}: RequireAuthType): Promise<AuthPayload & Partial<IUserAllowList>> {
+export async function requireAuthRSC({ requiredRoles = [] }: RequireAuthType): Promise<AuthPayload> {
   const user = await getAuthPayload();
 
   if (!user) {
@@ -121,20 +116,7 @@ export async function requireAuthRSC({
     redirect("/forbidden");
   }
 
-  const {
-    data: allowList,
-    error,
-    definedError,
-  } = await safe(rpcClient.user.getAllowListByUsername({ username: user.username }));
-
-  if (error) {
-    if (!definedError) {
-      redirect("/forbidden");
-    }
-    return { ...user };
-  }
-
-  return { ...user, ...allowList };
+  return user;
 }
 
 /** Server Action authentication and authorization guard.

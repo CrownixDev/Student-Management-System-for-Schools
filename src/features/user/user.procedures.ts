@@ -2,12 +2,13 @@ import { UserFilterRole } from "./user.cache";
 import { protectedProcedure } from "@/lib/orpc/base";
 import { userService } from ".";
 import { roleGuard } from "@/lib/orpc/middleware/role-guard";
-import { noTeacherAssignedError, usernameRequiredError } from "./user.errors";
+import { noTeacherAssignedError, usernameRequiredError, userNotFoundError } from "./user.errors";
 import z from "zod";
 
 const userProcedure = protectedProcedure.errors({
   [noTeacherAssignedError.code]: noTeacherAssignedError,
   [usernameRequiredError.code]: usernameRequiredError,
+  [userNotFoundError.code]: userNotFoundError,
 });
 
 export const userProcedures = {
@@ -23,10 +24,7 @@ export const userProcedures = {
       return userService.getList(input);
     }),
 
-  getAllowListByUsername: userProcedure
-    .use(roleGuard.adaptInput(() => ["all"]))
-    .input(z.object({ username: z.string() }))
-    .handler(({ input }) => {
-      return userService.getAllowListByUsername(input.username);
-    }),
+  getAllowList: userProcedure.use(roleGuard.adaptInput(() => ["all"])).handler(({ context }) => {
+    return userService.getAllowListByUsername(context.user.username);
+  }),
 };

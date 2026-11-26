@@ -5,7 +5,7 @@ import { UserRepository } from "./user.repository";
 import { IUser, IUserAllowList } from "./user.types";
 import { UserFilterRole } from "./user.cache";
 import { prisma } from "@/lib/prisma";
-import { noTeacherAssignedError, usernameRequiredError } from "./user.errors";
+import { usernameRequiredError, userNotFoundError } from "./user.errors";
 
 export class UserService {
   constructor(private repository: UserRepository) {}
@@ -31,25 +31,29 @@ export class UserService {
     }
 
     const user = await this.repository.getByUsername(username);
+    if (!user) throw new userNotFoundError();
 
-    if (!user?.teacherId) {
-      throw new noTeacherAssignedError();
+    let list;
+
+    if (user?.teacherId) {
+      list = await Promise.all([
+        prisma.class.findMany({
+          where: { teacherId: user.teacherId },
+          select: { id: true },
+        }),
+        prisma.classSubject.findMany({
+          where: { teacherId: user.teacherId },
+          select: { classId: true, subjectId: true },
+        }),
+      ]);
     }
 
-    const [classes, classSubjects] = await Promise.all([
-      prisma.class.findMany({
-        where: { teacherId: user.teacherId },
-        select: { id: true },
-      }),
-      prisma.classSubject.findMany({
-        where: { teacherId: user.teacherId },
-        select: { classId: true, subjectId: true },
-      }),
-    ]);
-
     return {
-      classes: classes.map((item) => item.id),
-      classSubjects,
+      id: user.id,
+      role: user.role,
+      teacherId: user.teacherId,
+      classes: list?.[0].map((item) => item.id) ?? [],
+      classSubjects: list?.[1] ?? [],
     };
   }
 }

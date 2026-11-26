@@ -6,12 +6,11 @@ import { IClass } from "@/features/class";
 import { ExamMarksPage } from "@/components/pages/exams/exam-marks-page";
 import { redirect } from "next/navigation";
 import { idCache } from "@/lib/nuqs/id";
-import { getServerCaller } from "@/lib/orpc/server-caller";
+import { rpcClient } from "@/lib/orpc/client";
 import ExamResultsPage from "@/components/pages/exams/exam-results-page";
 import EmptyState from "@/components/ui/empty-state";
 
 export default async function page({ searchParams }: PageProps<"/exams">) {
-  const caller = await getServerCaller();
   const { yearId, gradeId, classId, examId } = await idCache.parse(searchParams);
 
   const awaitedParams = await searchParams;
@@ -65,15 +64,15 @@ export default async function page({ searchParams }: PageProps<"/exams">) {
 
   try {
     if (examId) {
-      examDetails = await caller.exam.getListItemById({ examId });
+      examDetails = await rpcClient.exam.getListItemById({ examId });
     }
 
     if (yearId && gradeId && classId && examId) {
-      activeYear = await caller.academicYear.getActiveYear();
-      examDataForClass = await caller.exam.getExamDataForClass({ classId, examId });
-      studentsWithEnrolledSubjects = await caller.student.getListForClassWithSubjects({ classId });
-      classSubjects = await caller.class.getSubjectsById({ id: classId });
-      examSubjects = await caller.exam.getExamSubjects({ examId });
+      activeYear = await rpcClient.academicYear.getActiveYear();
+      examDataForClass = await rpcClient.exam.getExamDataForClass({ classId, examId });
+      studentsWithEnrolledSubjects = await rpcClient.student.getListForClassWithSubjects({ classId });
+      classSubjects = await rpcClient.class.getSubjectsById({ id: classId });
+      examSubjects = await rpcClient.exam.getExamSubjects({ examId });
     }
   } catch {
     redirect("/exams", "replace");

@@ -5,7 +5,7 @@ import { IExamListItem } from "@/features/exams";
 import { redirect } from "next/navigation";
 import { Sidebar } from "@/components/shadcn/sidebar";
 import { idCache } from "@/lib/nuqs/id";
-import { getServerCaller } from "@/lib/orpc/server-caller";
+import { rpcClient } from "@/lib/orpc/client";
 import SidebarGradeContent from "@/components/pages/exams/sidebar/sidebar-grade-content";
 import SidebarClassContent from "@/components/pages/exams/sidebar/sidebar-class-content";
 import SidebarExamContent from "@/components/pages/exams/sidebar/sidebar-exam-content";
@@ -13,7 +13,6 @@ import AppSidebarFooter from "@/components/ui/sidebar/sidebar-footer";
 
 export default async function page({ searchParams }: PageProps<"/exams">) {
   const { yearId, gradeId, classId, examId } = await idCache.parse(searchParams);
-  const caller = await getServerCaller();
 
   const awaitedParams = await searchParams;
   const isViewing = awaitedParams.type === "view";
@@ -24,10 +23,10 @@ export default async function page({ searchParams }: PageProps<"/exams">) {
   let examList: IExamListItem[] | null = null;
 
   try {
-    if (yearId) yearData = await caller.academicYear.getListItemById({ id: yearId });
-    if (yearId) gradeList = await caller.grade.getList({ yearId, search: null });
-    if (gradeId) classList = await caller.class.getList({ gradeId });
-    if (gradeId) examList = await caller.exam.getList({ gradeId });
+    if (yearId) yearData = await rpcClient.academicYear.getListItemById({ id: yearId });
+    if (yearId) gradeList = await rpcClient.grade.getList({ yearId, search: null });
+    if (gradeId) classList = await rpcClient.class.getList({ gradeId });
+    if (gradeId) examList = await rpcClient.exam.getList({ gradeId });
   } catch {
     redirect("/");
   }

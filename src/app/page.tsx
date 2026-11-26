@@ -1,7 +1,7 @@
 import { GraduationCapIcon, NotebookPenIcon, OctagonAlertIcon, Wrench } from "lucide-react";
-import { getServerCaller } from "@/lib/orpc/server-caller";
 import { Button } from "@/components/shadcn/button";
 import { safe } from "@orpc/client";
+import { rpcClient } from "@/lib/orpc/client";
 import EmptyState from "@/components/ui/empty-state";
 import Image from "next/image";
 import Link from "next/link";
@@ -9,8 +9,7 @@ import Link from "next/link";
 export const dynamic = "force-dynamic";
 
 export default async function page() {
-  const caller = await getServerCaller();
-  const { data: yearList, error, definedError } = await safe(caller.academicYear.getlist({ search: "" }));
+  const { data: yearList, error, definedError } = await safe(rpcClient.academicYear.getlist({ search: "" }));
 
   if (error) {
     return (

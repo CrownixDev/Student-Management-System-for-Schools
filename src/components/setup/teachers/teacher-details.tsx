@@ -4,15 +4,14 @@ import { TypographyH2, TypographyP } from "@/components/ui/typography";
 import { UsersRoundIcon } from "lucide-react";
 import { idCache } from "@/lib/nuqs/id";
 import { Separator } from "@/components/shadcn/separator";
-import { getServerCaller } from "@/lib/orpc/server-caller";
 import { safe } from "@orpc/client";
+import { rpcClient } from "@/lib/orpc/client";
 import TeacherEditBtn from "./teacher-edit-btn";
 import EmptyState from "@/components/ui/empty-state";
 import ErrorState from "@/components/ui/error-state";
 
 export default async function TeacherDetails() {
   const teacherId = idCache.get("teacherId");
-  const caller = await getServerCaller();
 
   if (!teacherId) {
     return (
@@ -24,7 +23,7 @@ export default async function TeacherDetails() {
     );
   }
 
-  const { data: teacher, error, definedError } = await safe(caller.teacher.getById({ id: teacherId }));
+  const { data: teacher, error, definedError } = await safe(rpcClient.teacher.getById({ id: teacherId }));
 
   if (error) {
     return (

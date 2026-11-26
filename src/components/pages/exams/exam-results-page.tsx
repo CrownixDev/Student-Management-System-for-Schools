@@ -5,9 +5,9 @@ import { TypographyH1, TypographyP } from "@/components/ui/typography";
 import { ClipboardListIcon } from "lucide-react";
 import { SidebarTrigger } from "@/components/shadcn/sidebar";
 import { IClassListWithSubjectsItem } from "@/features/class";
-import { getServerCaller } from "@/lib/orpc/server-caller";
 import { Separator } from "@/components/shadcn/separator";
 import { Suspense } from "react";
+import { rpcClient } from "@/lib/orpc/client";
 import StudentDetailsViewButton from "./student-details-view-button";
 import ExamResultsSubjects from "./exam-results/exam-results-subject";
 import ExamResultsClass from "./exam-results/exam-results-class";
@@ -16,13 +16,12 @@ import EmptyState from "@/components/ui/empty-state";
 import ExportResultsBtn from "./buttons/export-results-btn";
 
 async function ResultsContent({ exam }: { exam: IExamListItem }) {
-  const caller = await getServerCaller();
   let results: IExamTopResults | null = null;
   let classesWithSubjects: IClassListWithSubjectsItem[] | null = null;
 
   try {
-    results = await caller.exam.getTopResults({ gradeId: exam.gradeLevel.id, examId: exam.id });
-    classesWithSubjects = await caller.class.getListWithSubjects({ gradeId: exam.gradeLevel.id });
+    results = await rpcClient.exam.getTopResults({ gradeId: exam.gradeLevel.id, examId: exam.id });
+    classesWithSubjects = await rpcClient.class.getListWithSubjects({ gradeId: exam.gradeLevel.id });
   } catch {
     return (
       <EmptyState icon={ClipboardListIcon} title="No results available" description={"Could not get exam results"} />

@@ -18,7 +18,7 @@ import { IBatchListItem } from "@/features/batch";
 import { TypographyH2, TypographyP } from "@/components/ui/typography";
 import { redirect } from "next/navigation";
 import { idCache } from "@/lib/nuqs/id";
-import { getServerCaller } from "@/lib/orpc/server-caller";
+import { rpcClient } from "@/lib/orpc/client";
 import AppSidebarFooter from "@/components/ui/sidebar/sidebar-footer";
 import EmptyState from "@/components/ui/empty-state";
 import Link from "next/link";
@@ -26,16 +26,15 @@ import Link from "next/link";
 export default async function SidebarContentPage({ params, searchParams }: PageProps<"/grades/[gradeId]">) {
   const { yearId, batchId } = await idCache.parse(searchParams);
   const { gradeId } = await params;
-  const caller = await getServerCaller();
 
   let yearData: IAcademicYear | null = null;
   let gradeData: IGradeListItem | null = null;
   let batchData: IBatchListItem | null = null;
 
   try {
-    if (yearId) yearData = await caller.academicYear.getListItemById({ id: yearId });
-    if (gradeId) gradeData = await caller.grade.getListItemById({ gradeId });
-    if (batchId) batchData = await caller.batch.getListItemById({ id: batchId });
+    if (yearId) yearData = await rpcClient.academicYear.getListItemById({ id: yearId });
+    if (gradeId) gradeData = await rpcClient.grade.getListItemById({ gradeId });
+    if (batchId) batchData = await rpcClient.batch.getListItemById({ id: batchId });
   } catch {
     redirect("/");
   }
@@ -46,7 +45,7 @@ export default async function SidebarContentPage({ params, searchParams }: PageP
     redirect("/");
   }
 
-  const classList = await caller.class.getList({ gradeId });
+  const classList = await rpcClient.class.getList({ gradeId });
   return (
     <Sidebar>
       <SidebarHeader>

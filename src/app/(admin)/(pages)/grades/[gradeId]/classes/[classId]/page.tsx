@@ -5,13 +5,12 @@ import { IClass } from "@/features/class";
 import { UsersRoundIcon } from "lucide-react";
 import { redirect } from "next/navigation";
 import { idCache } from "@/lib/nuqs/id";
-import { getServerCaller } from "@/lib/orpc/server-caller";
+import { rpcClient } from "@/lib/orpc/client";
 import StudentDetails from "@/components/pages/classes/student-details";
 import ClassSidebar from "@/components/pages/classes/class-sidebar";
 import EmptyState from "@/components/ui/empty-state";
 
 export default async function ClassPage({ params, searchParams }: PageProps<"/grades/[gradeId]/classes/[classId]">) {
-  const caller = await getServerCaller();
   const { yearId, studentId } = await idCache.parse(searchParams);
   const { gradeId, classId } = await params;
 
@@ -27,12 +26,12 @@ export default async function ClassPage({ params, searchParams }: PageProps<"/gr
   let subjectList: ISubjectListItem[] | null = null;
 
   try {
-    classData = await caller.class.getById({ id: classId });
+    classData = await rpcClient.class.getById({ id: classId });
     if (studentId) {
-      student = await caller.student.getById({ classId, studentId });
+      student = await rpcClient.student.getById({ classId, studentId });
       if (student) {
-        examData = await caller.exam.getDataByEnrollmentId({ enrollmentId: student.enrollment.id });
-        subjectList = await caller.subject.getListByEnrollmentId({ id: student.enrollment.id });
+        examData = await rpcClient.exam.getDataByEnrollmentId({ enrollmentId: student.enrollment.id });
+        subjectList = await rpcClient.subject.getListByEnrollmentId({ id: student.enrollment.id });
       }
     }
   } catch {

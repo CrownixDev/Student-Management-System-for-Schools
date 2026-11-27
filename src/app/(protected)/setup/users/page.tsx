@@ -4,12 +4,14 @@ import { userFilterCache } from "@/features/user/user.cache";
 import { filterCache } from "@/lib/nuqs/filter";
 import { PageLayout, PageLayoutHeader } from "@/components/ui/page/page-layout";
 import LoadingIndicator from "@/components/ui/loading-indicator";
+import { pageGuard } from "@/lib/auth/page-guard";
 import UserFilterBtn from "@/components/setup/users/buttons/user-filter-btn";
 import UserContent from "@/components/setup/users/user-content";
 import SearchInput from "@/components/ui/search-input";
 import UserNewBtn from "@/components/setup/users/buttons/user-new-btn";
 
 export default async function UsersPage({ searchParams }: PageProps<"/setup/users">) {
+  await pageGuard(["admin"]);
   await userFilterCache.parse(searchParams);
   await filterCache.parse(searchParams);
 

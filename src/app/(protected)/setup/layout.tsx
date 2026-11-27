@@ -29,16 +29,41 @@ import {
   UsersIcon,
 } from "lucide-react";
 import { TypographyH1 } from "@/components/ui/typography";
-import { usePathname } from "next/navigation";
+import { redirect, usePathname } from "next/navigation";
 import { rpcTanStack } from "@/lib/orpc/client";
 import { Separator } from "@/components/shadcn/separator";
 import { useQuery } from "@tanstack/react-query";
 import { Route } from "next";
+import { useEffect } from "react";
 import SidebarFooter from "@/components/ui/sidebar/sidebar-footer";
 import Link from "next/link";
 
 export default function SetupLayout({ children }: LayoutProps<"/setup">) {
   const pathname = usePathname();
+
+  const {
+    data: allowList,
+    isError: errorGettingAllowList,
+    isPending: isPendingAllowList,
+  } = useQuery(
+    rpcTanStack.user.getAllowList.queryOptions({
+      staleTime: 0,
+      gcTime: 0,
+      retry: false,
+    }),
+  );
+
+  useEffect(() => {
+    if (errorGettingAllowList) {
+      redirect("/forbidden");
+    }
+  }, [errorGettingAllowList]);
+
+  useEffect(() => {
+    if (!isPendingAllowList && allowList?.role !== "admin" && allowList?.role !== "mod") {
+      redirect("/forbidden");
+    }
+  }, [allowList, isPendingAllowList]);
 
   const { data: activeYear = null, isPending: isLoadingYear } = useQuery(
     rpcTanStack.academicYear.getActiveYear.queryOptions({
@@ -86,8 +111,6 @@ export default function SetupLayout({ children }: LayoutProps<"/setup">) {
     { name: "Subjects", icon: LibraryBigIcon, link: "/setup/subjects" },
     { name: "Teachers", icon: UsersIcon, link: "/setup/teachers" },
     { name: "Medium", icon: Languages, link: "/setup/medium" },
-    { name: "Users", icon: KeyRoundIcon, link: "/setup/users" },
-    { name: "Settings", icon: SettingsIcon, link: "/setup/settings" },
   ] as {
     name: string;
     icon: LucideIcon;
@@ -95,6 +118,11 @@ export default function SetupLayout({ children }: LayoutProps<"/setup">) {
     disabled?: boolean;
     badge?: React.ReactNode;
   }[];
+
+  if (allowList?.role === "admin") {
+    sidebarItems.splice(8, 0, { name: "Users", icon: KeyRoundIcon, link: "/setup/users" });
+    sidebarItems.splice(9, 0, { name: "Settings", icon: SettingsIcon, link: "/setup/settings" });
+  }
 
   return (
     <SidebarProvider>

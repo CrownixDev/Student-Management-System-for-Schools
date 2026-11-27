@@ -10,8 +10,10 @@ import SubjectTabBtn from "@/components/setup/subjects/buttons/subject-tab-btn";
 import { subjectTabCache } from "@/features/subjects/subject.cache";
 import SubjectTable from "@/components/setup/subjects/subject-table";
 import { PageLayout, PageLayoutContent, PageLayoutHeader } from "@/components/ui/page/page-layout";
+import { pageGuard } from "@/lib/auth/page-guard";
 
 export default async function page({ searchParams }: PageProps<"/setup/subjects">) {
+  await pageGuard(["admin", "mod"]);
   await filterCache.parse(searchParams);
   const { tab } = await subjectTabCache.parse(searchParams);
 

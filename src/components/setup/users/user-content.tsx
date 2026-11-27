@@ -1,29 +1,33 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/shadcn/table";
 import { userRoleSelectOptions } from "@/lib/select-options";
 import { SearchIcon, UserRoundIcon } from "lucide-react";
-import { IUser, userService } from "@/features/user";
 import { Badge } from "@/components/shadcn/badge";
-import { redirect } from "next/navigation";
 import { userFilterCache } from "@/features/user/user.cache";
 import { filterCache } from "@/lib/nuqs/filter";
+import { PageLayoutContent, PageLayoutFooter } from "@/components/ui/page/page-layout";
+import { rpcClient } from "@/lib/orpc/client";
+import { safe } from "@orpc/client";
 import AssignmentHoverCard from "@/components/setup/users/assignment-hover-card";
 import EmptyState from "@/components/ui/empty-state";
 import UserManageBtn from "./buttons/user-manage-btn";
 import UserStatusBtn from "./buttons/user-status-btn";
 import PagePagination from "@/components/ui/page/page-pagination";
-import { PageLayoutContent, PageLayoutFooter } from "@/components/ui/page/page-layout";
+import ErrorState from "@/components/ui/error-state";
 
 export default async function UserContent() {
   const role = userFilterCache.get("role");
   const search = filterCache.get("search");
 
-  let users: IUser[] | null = null;
+  const { data: users, error, definedError } = await safe(rpcClient.user.getList({ search, role }));
 
-  try {
-    users = await userService.getList({ search, role });
-  } catch (error) {
-    console.error("Failed to load users:", error);
-    redirect("/setup");
+  if (error) {
+    return (
+      <ErrorState
+        type="absolute"
+        title={definedError ? error.message : "Error loading user list"}
+        description="Failed to load user list. Please try reloading the page."
+      />
+    );
   }
 
   return (

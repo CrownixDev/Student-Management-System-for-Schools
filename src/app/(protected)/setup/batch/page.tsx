@@ -5,6 +5,7 @@ import { batchTypeOptions } from "@/features/batch/batch.enums";
 import { batchTabCache } from "@/features/batch/batch.cache";
 import { filterCache } from "@/lib/nuqs/filter";
 import { PageLayout, PageLayoutContent, PageLayoutHeader } from "@/components/ui/page/page-layout";
+import { pageGuard } from "@/lib/auth/page-guard";
 import LoadingIndicator from "@/components/ui/loading-indicator";
 import SearchInput from "@/components/ui/search-input";
 import BatchAddNewBtn from "@/components/setup/batch/batch-new-btn";
@@ -12,6 +13,7 @@ import BatchTableTabBtn from "@/components/setup/batch/batch-table-tab-btn";
 import BatchTable from "@/components/setup/batch/batch-table";
 
 export default async function page({ searchParams }: PageProps<"/setup/batch">) {
+  await pageGuard(["admin", "mod"]);
   await filterCache.parse(searchParams);
   const { tab } = await batchTabCache.parse(searchParams);
 

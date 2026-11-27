@@ -8,8 +8,10 @@ import SearchInput from "@/components/ui/search-input";
 import StudentsTable from "@/components/setup/students/students-table";
 import StudentFilters from "@/components/setup/students/student-filters";
 import StudentsNewBtn from "@/components/setup/students/buttons/students-new-btn";
+import { pageGuard } from "@/lib/auth/page-guard";
 
 export default async function page({ searchParams }: PageProps<"/setup/students">) {
+  await pageGuard(["admin", "mod"]);
   await filterCache.parse(searchParams);
   await studentFilterCach.parse(searchParams);
 

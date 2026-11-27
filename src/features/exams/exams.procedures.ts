@@ -82,35 +82,35 @@ export const examProcedures = {
     }),
 
   updateMarks: examProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
     .input(z.object({ examId: z.string(), data: examMarksSchema }))
     .handler(({ input }) => {
       return examService.updateMarks(input.examId, input.data);
     }),
 
   create: examProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
     .input(z.object({ gradeId: z.string(), data: examSchema }))
     .handler(({ input }) => {
       return examService.create(input.gradeId, input.data);
     }),
 
   update: examProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
     .input(z.object({ examId: z.string(), data: examSchema }))
     .handler(({ input }) => {
       return examService.update(input.examId, input.data);
     }),
 
   delete: examProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
     .input(z.object({ examId: z.string() }))
     .handler(({ input }) => {
       return examService.delete(input.examId);
     }),
 
   deleteExamSubject: examProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
     .input(z.object({ id: z.string() }))
     .handler(({ input }) => {
       return examService.deleteExamSubject(input.id);

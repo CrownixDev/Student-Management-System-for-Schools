@@ -31,28 +31,28 @@ export const gradeProcedures = {
     }),
 
   getListWithClasses: gradeProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
     .input(z.object({ yearId: z.string() }))
     .handler(({ input }) => {
       return gradesService.getListWithClasses(input.yearId);
     }),
 
   create: gradeProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
     .input(z.object({ yearId: z.string(), data: gradeSchema }))
     .handler(({ input }) => {
       return gradesService.create(input.yearId, input.data);
     }),
 
   update: gradeProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
     .input(z.object({ id: z.string(), data: gradeSchema }))
     .handler(({ input }) => {
       return gradesService.update(input.id, input.data);
     }),
 
   delete: gradeProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
     .input(z.object({ id: z.string() }))
     .handler(({ input }) => {
       return gradesService.delete(input.id);

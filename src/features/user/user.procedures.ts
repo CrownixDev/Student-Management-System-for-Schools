@@ -13,7 +13,7 @@ const userProcedure = protectedProcedure.errors({
 
 export const userProcedures = {
   getList: userProcedure
-    .use(roleGuard.adaptInput(() => ["all"]))
+    .use(roleGuard.adaptInput(() => ["admin"]))
     .input(
       z.object({
         search: z.string().nullable(),

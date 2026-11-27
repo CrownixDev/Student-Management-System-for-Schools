@@ -35,14 +35,14 @@ const studentProcedure = protectedProcedure.errors({
 
 export const studentProcedures = {
   getList: studentProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
     .input(queryParamsSchema)
     .handler(({ input }) => {
       return studentsService.getList(input);
     }),
 
   getProfileList: studentProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
     .input(
       queryParamsSchema.and(
         z.object({
@@ -57,7 +57,7 @@ export const studentProcedures = {
     }),
 
   getListForClass: studentProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
     .input(z.object({ classId: z.string() }))
     .handler(({ input }) => {
       return studentsService.getListForClass(input.classId);
@@ -85,28 +85,28 @@ export const studentProcedures = {
     }),
 
   getEnrollmentsById: studentProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
     .input(z.object({ studentId: z.string() }))
     .handler(({ input }) => {
       return studentsService.getEnrollmentsById(input.studentId);
     }),
 
   create: studentProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
     .input(studentSchema)
     .handler(({ input }) => {
       return studentsService.create(input);
     }),
 
   update: studentProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
     .input(z.object({ id: z.string(), data: studentSchema }))
     .handler(({ input }) => {
       return studentsService.update(input.id, input.data);
     }),
 
   delete: studentProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
     .input(z.object({ id: z.string() }))
     .handler(({ input }) => {
       return studentsService.delete(input.id);
@@ -117,21 +117,21 @@ export const studentProcedures = {
   }),
 
   createJsonField: studentProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
     .input(studentJsonFieldSchema)
     .handler(({ input }) => {
       return studentsService.createJsonField(input);
     }),
 
   updateJsonField: studentProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
     .input(z.object({ id: z.string(), data: studentJsonFieldSchema }))
     .handler(({ input }) => {
       return studentsService.updateJsonField(input.id, input.data);
     }),
 
   deleteJsonField: studentProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
     .input(z.object({ id: z.string() }))
     .handler(({ input }) => {
       return studentsService.deleteJsonField(input.id);

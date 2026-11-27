@@ -39,21 +39,21 @@ export const batchProcedures = {
     }),
 
   create: batchProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
     .input(batchSchema)
     .handler(async ({ input }) => {
       return batchService.create(input);
     }),
 
   update: batchProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
     .input(z.object({ id: z.string(), data: batchSchema }))
     .handler(async ({ input }) => {
       return batchService.update(input.id, input.data);
     }),
 
   delete: batchProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
     .input(z.object({ id: z.string() }))
     .handler(async ({ input }) => {
       return batchService.delete(input.id);

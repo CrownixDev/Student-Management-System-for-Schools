@@ -40,28 +40,28 @@ export const academicYearProcedures = {
   }),
 
   setAsCurrent: academicYearProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
     .input(z.object({ id: z.string() }))
     .handler(async ({ input }) => {
       return academicYearsService.setAsCurrent(input.id);
     }),
 
   create: academicYearProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
     .input(academicYearSchema)
     .handler(async ({ input }) => {
       return academicYearsService.create(input);
     }),
 
   update: academicYearProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
     .input(z.object({ id: z.string(), data: academicYearSchema }))
     .handler(async ({ input }) => {
       return academicYearsService.update(input.id, input.data);
     }),
 
   delete: academicYearProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
     .input(z.object({ id: z.string() }))
     .handler(async ({ input }) => {
       return academicYearsService.delete(input.id);

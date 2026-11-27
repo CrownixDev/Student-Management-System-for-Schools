@@ -16,35 +16,35 @@ const teacherProcedure = protectedProcedure.errors({
 
 export const teacherProcedures = {
   getList: teacherProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
     .input(queryParamsSchema)
     .handler(({ input }) => {
       return teachersService.getList(input);
     }),
 
   getById: teacherProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
     .input(z.object({ id: z.string() }))
     .handler(({ input }) => {
       return teachersService.getById(input.id);
     }),
 
   create: teacherProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
     .input(teacherSchema)
     .handler(({ input }) => {
       return teachersService.create(input);
     }),
 
   update: teacherProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
     .input(z.object({ id: z.string(), data: teacherSchema }))
     .handler(({ input }) => {
       return teachersService.update(input.id, input.data);
     }),
 
   delete: teacherProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
     .input(z.object({ id: z.string() }))
     .handler(({ input }) => {
       return teachersService.delete(input.id);

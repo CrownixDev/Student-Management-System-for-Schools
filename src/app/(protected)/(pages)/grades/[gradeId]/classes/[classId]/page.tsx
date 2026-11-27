@@ -35,7 +35,6 @@ export default async function ClassPage({ params, searchParams }: PageProps<"/gr
       }
     }
   } catch {
-    console.log("No student found for given ID");
     redirect(`/grades/${gradeId}/classes/${classId}?yearId=${yearId}`);
   }
 

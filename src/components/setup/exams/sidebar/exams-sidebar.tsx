@@ -56,8 +56,7 @@ export default async function ExamsSidebar() {
 
   try {
     activeYear = await rpcClient.academicYear.getActiveYear();
-  } catch (error) {
-    console.log("Error fetching active year:", error);
+  } catch {
     redirect("/setup");
   }
   return (

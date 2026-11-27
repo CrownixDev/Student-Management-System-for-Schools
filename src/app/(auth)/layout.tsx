@@ -10,8 +10,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/">) {
 
   if (accesstoken) {
     try {
-      const user = await verifyAccessToken(accesstoken);
-      console.log(user.role);
+      await verifyAccessToken(accesstoken);
       redirect("/");
     } catch (error) {
       if (isRedirectError(error)) {

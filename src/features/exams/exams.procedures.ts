@@ -1,4 +1,5 @@
 import {
+  classIdRequiredError,
   classNotFoundError,
   enrollmentIdRequiredError,
   enrollmentNotFoundError,
@@ -10,10 +11,10 @@ import {
   gradeIdRequiredError,
   gradeNotFoundError,
   marksShouldBeFromCurrentYearsError,
+  usernameRequiredError,
 } from "./exams.errors";
 import { activeYearNotFoundError } from "../academic-years/year.errors";
-import { invalidDataProvidedError, recordInUseError } from "@/lib/orpc/errors";
-import { classIdRequiredError } from "../students/student.errors";
+import { forbiddenError, invalidDataProvidedError, recordInUseError } from "@/lib/orpc/errors";
 import { protectedProcedure } from "@/lib/orpc/base";
 import { roleGuard } from "@/lib/orpc/middleware/role-guard";
 import { examService } from ".";
@@ -36,6 +37,8 @@ const examProcedure = protectedProcedure.errors({
   [invalidDataProvidedError.code]: invalidDataProvidedError,
   [recordInUseError.code]: recordInUseError,
   [classIdRequiredError.code]: classIdRequiredError,
+  [usernameRequiredError.code]: usernameRequiredError,
+  [forbiddenError.code]: forbiddenError,
 });
 
 export const examProcedures = {
@@ -82,10 +85,10 @@ export const examProcedures = {
     }),
 
   updateMarks: examProcedure
-    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
+    .use(roleGuard.adaptInput(() => ["all"]))
     .input(z.object({ examId: z.string(), data: examMarksSchema }))
-    .handler(({ input }) => {
-      return examService.updateMarks(input.examId, input.data);
+    .handler(({ input, context }) => {
+      return examService.updateMarks(input.examId, input.data, context.user.username);
     }),
 
   create: examProcedure

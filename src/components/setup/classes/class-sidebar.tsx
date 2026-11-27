@@ -23,8 +23,7 @@ export default async function ClassSidebar() {
   try {
     activeYear = await rpcClient.academicYear.getActiveYear();
     grades = await rpcClient.grade.getListWithClasses({ yearId: activeYear.id });
-  } catch (error) {
-    console.log("Error fetching active year or grades:", error);
+  } catch {
     redirect("/setup");
   }
 

@@ -1,3 +1,4 @@
+import { forbiddenError } from "./../errors";
 import { AuthPayload } from "@/lib/auth/authenticate";
 import { IUserRoles } from "@/lib/types";
 import { os } from "@orpc/server";
@@ -10,7 +11,7 @@ export const roleGuard = os
   .$context<{ user?: AuthPayload }>()
   .errors({
     UNAUTHORIZED: { message: "Authentication required" },
-    FORBIDDEN: { message: "You do not have permission to perform this action" },
+    [forbiddenError.code]: forbiddenError,
   })
   .middleware(async ({ context, next, errors }, input: IUserRoles) => {
     if (!context.user) {
@@ -25,5 +26,5 @@ export const roleGuard = os
     if (input.includes("all")) {
       return next();
     }
-    throw errors.FORBIDDEN();
+    throw new forbiddenError();
   });

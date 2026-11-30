@@ -17,7 +17,7 @@ export const userProcedures = {
     .input(
       z.object({
         search: z.string().nullable(),
-        role: z.enum(["all", "admin", "mod", "class_teacher", "subject_teacher"] satisfies UserFilterRole[]),
+        role: z.enum(["all", "admin", "mod", "class_teacher"] satisfies UserFilterRole[]),
       }),
     )
     .handler(({ input }) => {

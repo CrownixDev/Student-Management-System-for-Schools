@@ -16,8 +16,6 @@ export class UserRepository {
         { username: { contains: cleanSearch } },
         { teacher: { fullName: { contains: cleanSearch } } },
         { teacher: { phone: { contains: cleanSearch } } },
-        { userClasses: { some: { class: { name: { contains: cleanSearch } } } } },
-        { userSubjects: { some: { subject: { name: { contains: cleanSearch } } } } },
       ];
     }
 

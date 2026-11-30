@@ -20,8 +20,19 @@ export class UserService {
     const users = await this.repository.getList({ search, role });
     return users.map((user) => ({
       ...user,
-      subjects: user.userSubjects.map((s) => ({ ...s.subject })),
-      classes: user.userClasses.map((c) => ({ ...c.class })),
+      teacher: user.teacher
+        ? {
+            id: user.teacher.id,
+            fullName: user.teacher.fullName,
+            phone: user.teacher.phone,
+          }
+        : null,
+      classes:
+        user.teacher?.classesAsClassTeacher.map((t) => ({
+          name: t.name,
+          grade: t.gradeLevel.name,
+          year: t.gradeLevel.academicYear.name,
+        })) ?? [],
     }));
   }
 

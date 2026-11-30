@@ -140,4 +140,15 @@ export class AuthService {
     const refreshTokenHash = hashRefreshToken(refreshToken);
     await this.repository.deleteRefreshToken(refreshTokenHash);
   }
+
+  async verifyPassword(username: string, password: string): Promise<{ valid: true }> {
+    if (!username || !password) throw new usernamePasswordRequiredError();
+
+    const user = await this.repository.getUserForLogin(username);
+    if (!user) throw new invalidCredentialsError();
+
+    const isPasswordValid = await verifyPassword(password, user.passwordHash);
+    if (!isPasswordValid) throw new invalidCredentialsError();
+    return { valid: true };
+  }
 }

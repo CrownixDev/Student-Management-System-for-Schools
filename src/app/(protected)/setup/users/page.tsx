@@ -8,7 +8,6 @@ import { pageGuard } from "@/lib/auth/page-guard";
 import UserFilterBtn from "@/components/setup/users/buttons/user-filter-btn";
 import UserContent from "@/components/setup/users/user-content";
 import SearchInput from "@/components/ui/search-input";
-import UserNewBtn from "@/components/setup/users/buttons/user-new-btn";
 
 export default async function UsersPage({ searchParams }: PageProps<"/setup/users">) {
   await pageGuard(["admin"]);
@@ -20,7 +19,6 @@ export default async function UsersPage({ searchParams }: PageProps<"/setup/user
       <PageLayoutHeader className="space-y-6">
         <div className="flex w-full items-center justify-between gap-3">
           <TypographyH1>Users</TypographyH1>
-          <UserNewBtn />
         </div>
         <div className="flex w-full items-center gap-3">
           <SearchInput placeholder="Search users or teachers..." />

@@ -12,6 +12,6 @@ export const studentStatusSelectOptions = [
 
 export const userRoleSelectOptions = [
   { value: "admin", label: "Admin" },
-  { value: "mod", label: "Mod" },
+  { value: "mod", label: "Moderator" },
   { value: "class_teacher", label: "Class Teacher" },
 ] satisfies ReadonlyArray<{ value: UserRole; label: string }>;

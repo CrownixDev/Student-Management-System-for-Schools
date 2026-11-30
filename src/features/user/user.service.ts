@@ -6,9 +6,18 @@ import { IUser, IUserAllowList } from "./user.types";
 import { UserFilterRole } from "./user.cache";
 import { prisma } from "@/lib/prisma";
 import { invalidActiveStateError, usernameRequiredError, userNotFoundError } from "./user.errors";
+import { userUpdateSchema } from "./user.schema";
+import { invalidDataProvidedError } from "@/lib/orpc/errors";
+import { hashPassword } from "@/lib/auth/password";
+import z from "zod";
+import { AuthRepository } from "../auth/auth.repository";
+import { usernameTakenError } from "../auth/auth.errors";
 
 export class UserService {
-  constructor(private repository: UserRepository) {}
+  constructor(
+    private repository: UserRepository,
+    private authRepository: AuthRepository,
+  ) {}
 
   async getList({
     search,
@@ -74,6 +83,30 @@ export class UserService {
 
     return await this.repository.update(username, {
       isActive: state,
+    });
+  }
+
+  async update(username: string, data: z.infer<typeof userUpdateSchema>) {
+    const resultRes = userUpdateSchema.safeParse(data);
+    if (!resultRes.success) {
+      throw new invalidDataProvidedError();
+    }
+
+    const isUsernameAvailable = await this.authRepository.isUsernameAvailable(resultRes.data.username);
+    if (username !== resultRes.data.username && !isUsernameAvailable) {
+      throw new usernameTakenError();
+    }
+
+    let passwordHash: string | undefined = undefined;
+    if (resultRes.data.password) {
+      passwordHash = await hashPassword(resultRes.data.password);
+    }
+
+    return this.repository.update(username, {
+      username: resultRes.data.username,
+      role: resultRes.data.role,
+      teacher: resultRes.data.teacherId ? { connect: { id: resultRes.data.teacherId } } : { disconnect: {} },
+      passwordHash,
     });
   }
 }

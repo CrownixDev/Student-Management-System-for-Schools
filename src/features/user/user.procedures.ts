@@ -3,12 +3,17 @@ import { protectedProcedure } from "@/lib/orpc/base";
 import { userService } from ".";
 import { roleGuard } from "@/lib/orpc/middleware/role-guard";
 import { noTeacherAssignedError, usernameRequiredError, userNotFoundError } from "./user.errors";
+import { authService } from "../auth";
+import { invalidCredentialsError, usernameTakenError } from "../auth/auth.errors";
+import { userUpdateSchema } from "./user.schema";
 import z from "zod";
 
 const userProcedure = protectedProcedure.errors({
   [noTeacherAssignedError.code]: noTeacherAssignedError,
   [usernameRequiredError.code]: usernameRequiredError,
   [userNotFoundError.code]: userNotFoundError,
+  [invalidCredentialsError.code]: invalidCredentialsError,
+  [usernameTakenError.code]: usernameTakenError,
 });
 
 export const userProcedures = {
@@ -33,5 +38,19 @@ export const userProcedures = {
     .input(z.object({ username: z.string(), state: z.boolean() }))
     .handler(({ input }) => {
       return userService.toggleActiveState(input.username, input.state);
+    }),
+
+  verifyPassword: userProcedure
+    .use(roleGuard.adaptInput(() => ["admin"]))
+    .input(z.object({ password: z.string() }))
+    .handler(async ({ input, context }) => {
+      return authService.verifyPassword(context.user.username, input.password);
+    }),
+
+  update: userProcedure
+    .use(roleGuard.adaptInput(() => ["admin"]))
+    .input(z.object({ username: z.string(), data: userUpdateSchema }))
+    .handler(({ input }) => {
+      return userService.update(input.username, input.data);
     }),
 };

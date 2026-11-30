@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { userSelect } from "./user.types";
 import { getCleanSearch, IQueryParams } from "@/lib/filter";
 import { UserFilterRole } from "./user.cache";
-import { UserWhereInput } from "@/generated/prisma/models";
+import { UserUpdateInput, UserWhereInput } from "@/generated/prisma/models";
 
 export class UserRepository {
   async getList({ search, role }: { search?: IQueryParams["search"]; role?: UserFilterRole }) {
@@ -38,6 +38,13 @@ export class UserRepository {
         teacherId: true,
         role: true,
       },
+    });
+  }
+
+  async update(username: string, data: UserUpdateInput) {
+    return prisma.user.update({
+      where: { username },
+      data,
     });
   }
 }

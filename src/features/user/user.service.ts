@@ -5,7 +5,7 @@ import { UserRepository } from "./user.repository";
 import { IUser, IUserAllowList } from "./user.types";
 import { UserFilterRole } from "./user.cache";
 import { prisma } from "@/lib/prisma";
-import { usernameRequiredError, userNotFoundError } from "./user.errors";
+import { invalidActiveStateError, usernameRequiredError, userNotFoundError } from "./user.errors";
 
 export class UserService {
   constructor(private repository: UserRepository) {}
@@ -66,5 +66,14 @@ export class UserService {
       classes: list?.[0].map((item) => item.id) ?? [],
       classSubjects: list?.[1] ?? [],
     };
+  }
+
+  async toggleActiveState(username: string, state: boolean) {
+    if (!username) throw new usernameRequiredError();
+    if (state && typeof state !== "boolean") throw new invalidActiveStateError();
+
+    return await this.repository.update(username, {
+      isActive: state,
+    });
   }
 }

@@ -5,15 +5,10 @@ import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/shad
 import { IUser } from "@/features/user";
 
 export default function AssignmentHoverCard({ user }: { user: IUser }) {
-  const classCount = !(user.role === "admin" || user.role === "mod") ? user.classes.length : 0;
-  const subjectCount = user.role === "subject_teacher" ? user.subjects.length : 0;
-  const assignmentCount = classCount + subjectCount;
-  const countLabel = [
-    `${classCount} ${classCount === 1 ? "class" : "classes"}`,
-    ...(user.role === "subject_teacher" ? [`${subjectCount} ${subjectCount === 1 ? "subject" : "subjects"}`] : []),
-  ].join(" · ");
+  const classCount = user.classes.length;
+  const countLabel = `${classCount} ${classCount === 1 ? "class" : "classes"}`;
 
-  if (assignmentCount === 0) {
+  if (classCount === 0) {
     return <span className="text-sm text-muted-foreground">No assignments</span>;
   }
 
@@ -34,17 +29,9 @@ export default function AssignmentHoverCard({ user }: { user: IUser }) {
             <p className="text-xs font-medium text-muted-foreground">Classes</p>
             <ul className="list-inside list-disc space-y-1">
               {user.classes.map((item) => (
-                <li key={item.id}>{item.name}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-        {user.role === "subject_teacher" && user.subjects.length > 0 && (
-          <div className="space-y-1">
-            <p className="text-xs font-medium text-muted-foreground">Subjects</p>
-            <ul className="list-inside list-disc space-y-1">
-              {user.subjects.map((subject) => (
-                <li key={subject.id}>{subject.name}</li>
+                <li key={item.year + item.grade + item.name}>
+                  {item.year} -&gt; {item.grade} -&gt; {item.name}
+                </li>
               ))}
             </ul>
           </div>

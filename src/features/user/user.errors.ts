@@ -11,3 +11,7 @@ export const noTeacherAssignedError = error("NO_TEACHER_ASSIGNED", {
 export const userNotFoundError = error("USER_NOT_FOUND", {
   message: "User not found",
 });
+
+export const invalidActiveStateError = error("INVALID_STATE", {
+  message: "Invalid state provided",
+});

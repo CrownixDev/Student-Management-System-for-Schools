@@ -10,7 +10,7 @@ export default function StudentsNewBtn() {
 
   return (
     <>
-      <Button onClick={() => setIsOpen(true)}>
+      <Button onClick={() => setIsOpen(true)} variant="secondary">
         <PlusIcon />
         Add new Student
       </Button>

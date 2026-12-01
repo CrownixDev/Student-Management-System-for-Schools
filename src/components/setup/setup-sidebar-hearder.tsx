@@ -29,7 +29,7 @@ export default function SetupSidebarHearder({ header, action, search }: Props) {
           {header.description && <TypographyP>{header.description}</TypographyP>}
         </div>
         {action && (
-          <Button variant={"outline"} className={"w-full"} onClick={action.onAction}>
+          <Button variant={"secondary"} className={"w-full"} onClick={action.onAction}>
             <PlusIcon />
             {action.btnLabel}
           </Button>

@@ -10,7 +10,7 @@ import {
 } from "@/components/shadcn/dialog";
 import { Field, FieldGroup, FieldLabel, FieldLegend, FieldSeparator, FieldSet } from "@/components/shadcn/field";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/shadcn/select";
-import { AlertTriangleIcon, Loader2Icon, UserRoundIcon } from "lucide-react";
+import { AlertTriangleIcon, Loader2Icon, TrashIcon, UserRoundIcon } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/shadcn/alert";
 import { userRoleSelectOptions } from "@/lib/select-options";
 import { userUpdateSchema } from "@/features/user/user.schema";
@@ -23,6 +23,12 @@ import { cn } from "cn";
 import TeacherPickerDialog from "../teacher-picker-dialog";
 import PasswordInput from "@/app/(auth)/_components/password-input";
 import z from "zod";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { rpcTanStack } from "@/lib/orpc/client";
+import { revalidateCache } from "@/lib/actions";
+import { toast } from "react-toastify";
+import { isDefinedError } from "@orpc/client";
+import DeleteConfirmationDialog from "../delete-confirmation-dialog";
 
 export default function UsersDialog({
   open,
@@ -37,6 +43,7 @@ export default function UsersDialog({
   onSave: (data: z.infer<typeof userUpdateSchema>) => void;
   isActionPending: boolean;
 }) {
+  const queryClient = useQueryClient();
   type UserType = StrictOmit<IUser, "classes"> & { password: string };
 
   const INITIAL_DATA = {
@@ -48,6 +55,7 @@ export default function UsersDialog({
     teacher: data.teacher ?? null,
   } satisfies UserType;
 
+  const [isDeleting, setIsDeleting] = useState(false);
   const [user, setUser] = useState<UserType>(INITIAL_DATA);
   const [teacherDialogOpen, setTeacherDialogOpen] = useState(false);
 
@@ -62,6 +70,24 @@ export default function UsersDialog({
   }
 
   const settingsHidden = user.role === "admin";
+
+  const deleteMutation = useMutation(
+    rpcTanStack.user.delete.mutationOptions({
+      onSuccess: async () => {
+        await revalidateCache("/setup");
+        await queryClient.invalidateQueries({ queryKey: rpcTanStack.user.key() });
+        toast.success(`User '${user.username}' Deleted`);
+        onOpenChange(false);
+      },
+      onError: (error) => {
+        if (isDefinedError(error)) {
+          toast.error(error.message);
+        } else {
+          toast.error("Unknow error occured");
+        }
+      },
+    }),
+  );
 
   return (
     <>
@@ -191,13 +217,20 @@ export default function UsersDialog({
           </div>
 
           <DialogFooter className="shrink-0">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isActionPending}>
-              Cancel
-            </Button>
-            <Button onClick={handleSave} disabled={isActionPending}>
-              {isActionPending && <Loader2Icon className="animate-spin" />}
-              {isActionPending ? "Saving..." : "Save changes"}
-            </Button>
+            <div className="flex min-w-full items-center">
+              <Button type="button" variant="destructive" onClick={() => setIsDeleting(true)} disabled={false}>
+                <TrashIcon /> Delete User
+              </Button>
+              <div className="flex flex-1 justify-end gap-3">
+                <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isActionPending}>
+                  Cancel
+                </Button>
+                <Button onClick={handleSave} disabled={isActionPending}>
+                  {isActionPending && <Loader2Icon className="animate-spin" />}
+                  {isActionPending ? "Saving..." : "Save changes"}
+                </Button>
+              </div>
+            </div>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -209,6 +242,16 @@ export default function UsersDialog({
           selectedTeacherId={user.teacher?.id}
           onSelect={(teacher) => setUser((prev) => ({ ...prev, teacher }))}
           title="Assign a teacher to this account"
+        />
+      )}
+
+      {isDeleting && (
+        <DeleteConfirmationDialog
+          open
+          onOpenChange={setIsDeleting}
+          title={`Delete user '${data.username}'`}
+          description="Are you sure you want to delete this user account?"
+          onConfirm={() => (data && data.id ? deleteMutation.mutate({ username: data.username }) : undefined)}
         />
       )}
     </>

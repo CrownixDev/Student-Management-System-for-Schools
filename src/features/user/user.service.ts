@@ -111,4 +111,9 @@ export class UserService {
       passwordHash,
     });
   }
+
+  async delete(username: string) {
+    if (!username) throw new usernameRequiredError();
+    return await this.repository.delete(username);
+  }
 }

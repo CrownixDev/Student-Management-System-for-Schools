@@ -54,4 +54,11 @@ export const userProcedures = {
     .handler(({ input }) => {
       return userService.update(input.username, input.data);
     }),
+
+  delete: userProcedure
+    .use(roleGuard.adaptInput(() => ["admin"]))
+    .input(z.object({ username: z.string() }))
+    .handler(({ input }) => {
+      return userService.delete(input.username);
+    }),
 };

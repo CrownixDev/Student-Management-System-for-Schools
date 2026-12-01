@@ -64,4 +64,10 @@ export class UserRepository {
       data,
     });
   }
+
+  async delete(username: string) {
+    return prisma.user.delete({
+      where: { username },
+    });
+  }
 }

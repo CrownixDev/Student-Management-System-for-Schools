@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { ArrowDown, ArrowUp, Keyboard, Save } from "lucide-react";
+import { ArrowDown, ArrowUp, EditIcon, Keyboard, Save } from "lucide-react";
 import { Badge } from "@/components/shadcn/badge";
 import { Button } from "@/components/shadcn/button";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/shadcn/hover-card";
@@ -112,9 +112,9 @@ function ExamMarksHeader({
         </div>
       </div>
       <div className="flex shrink-0 items-center gap-2">
-        <KeyboardShortcuts />
         {isEditing ? (
           <>
+            <KeyboardShortcuts />
             <Button disabled={isSaving} type="button" variant="destructive" onClick={onCancel}>
               Cancel
             </Button>
@@ -125,7 +125,8 @@ function ExamMarksHeader({
           </>
         ) : (
           canEdit && (
-            <Button type="button" onClick={onToggleEditing}>
+            <Button type="button" variant="outline" onClick={onToggleEditing}>
+              <EditIcon />
               Edit marks
             </Button>
           )

@@ -59,7 +59,7 @@ export default async function page() {
           <nav aria-label="Main navigation" className="flex flex-col gap-4">
             <Button
               disabled={yearList.length === 0}
-              className="flex w-full py text-2xl h-30 items-center"
+              className="flex w-full py text-2xl h-30 items-center hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]"
               variant="outline"
             >
               <Link href={`/grades?yearId=${yearId}`} className="flex gap-2 w-full h-full items-center justify-center">
@@ -69,7 +69,7 @@ export default async function page() {
             </Button>
             <Button
               disabled={yearList.length === 0}
-              className="flex w-full py text-2xl h-30 items-center"
+              className="flex w-full py text-2xl h-30 items-center hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]"
               variant="outline"
             >
               <Link href={`/exams?yearId=${yearId}`} className="flex gap-2 w-full h-full items-center justify-center">
@@ -78,7 +78,10 @@ export default async function page() {
               </Link>
             </Button>
             {(user.role === "admin" || user.role === "mod") && (
-              <Button className="flex w-full py text-2xl h-30 items-center" variant="outline">
+              <Button
+                className="flex w-full py text-2xl h-30 items-center hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]"
+                variant="outline"
+              >
                 <Link href={"/setup"} className="flex gap-2 w-full h-full items-center justify-center">
                   <Wrench className="size-7" />
                   Setup

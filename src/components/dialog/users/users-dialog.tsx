@@ -142,7 +142,7 @@ export default function UsersDialog({
                           <Alert className="w-full border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-50">
                             <AlertTriangleIcon />
                             <AlertTitle>Moderator accounts have full access</AlertTitle>
-                            <AlertDescription>
+                            <AlertDescription className="text-wrap">
                               Moderator accounts have full access to all system data. Only assign this role to trusted
                               users. Account managing and setting changes are restricted to admin accounts only.
                             </AlertDescription>

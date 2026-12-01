@@ -15,6 +15,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import PasswordInput from "../_components/password-input";
 import Link from "next/link";
 import z from "zod";
+import { ForgotPasswordDialog } from "../_components/forgot-password-dialog";
 
 export function LoginForm() {
   const loginMutation = useMutation(
@@ -87,9 +88,7 @@ export function LoginForm() {
                   <Field data-invalid={fieldState.invalid}>
                     <div className="flex items-center">
                       <FieldLabel htmlFor="password">Password</FieldLabel>
-                      <a href="#" className="ml-auto inline-block text-sm underline-offset-4 hover:underline">
-                        Forgot your password?
-                      </a>
+                      <ForgotPasswordDialog />
                     </div>
                     <PasswordInput
                       {...field}

@@ -2,16 +2,15 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { filterCache } from "@/lib/nuqs/filter";
 import { SubjectCategory } from "@/generated/prisma/enums";
 import { LibraryBig } from "lucide-react";
-import { getServerCaller } from "@/lib/orpc/server-caller";
 import { safe } from "@orpc/client";
+import { rpcClient } from "@/lib/orpc/client";
 import EmptyState from "@/components/ui/empty-state";
 import SubjectEditBtn from "./buttons/subject-edit-btn";
 import ErrorState from "@/components/ui/error-state";
 
 export default async function SubjectTable({ category }: { category: SubjectCategory }) {
   const search = filterCache.get("search");
-  const caller = await getServerCaller();
-  const { data: subjects, error, definedError } = await safe(caller.subject.getList({ search, category }));
+  const { data: subjects, error, definedError } = await safe(rpcClient.subject.getList({ search, category }));
 
   if (error) {
     return (

@@ -31,14 +31,14 @@ const enrollemtProcedure = protectedProcedure.errors({
 
 export const enrollmentProcedures = {
   create: enrollemtProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
     .input(z.object({ classId: z.string(), data: enrollmentCreateSchema }))
     .handler(({ input }) => {
       return enrollmentService.create(input.classId, input.data);
     }),
 
   updateIndex: enrollemtProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
     .input(
       z.object({
         classId: z.string(),
@@ -51,7 +51,7 @@ export const enrollmentProcedures = {
     }),
 
   updateSubjectEnrollment: enrollemtProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
     .input(
       z.object({
         classId: z.string(),
@@ -64,7 +64,7 @@ export const enrollmentProcedures = {
     }),
 
   updateSubjectMedium: enrollemtProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
     .input(
       z.object({
         classId: z.string(),
@@ -77,7 +77,7 @@ export const enrollmentProcedures = {
     }),
 
   delete: enrollemtProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
     .input(z.object({ classId: z.string(), studentId: z.string() }))
     .handler(({ input }) => {
       return enrollmentService.delete(input.classId, input.studentId);

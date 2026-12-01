@@ -9,33 +9,58 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/shadcn/dialog";
-import { Input } from "@/components/shadcn/input";
-import { Label } from "@/components/shadcn/label";
-import { useState } from "react";
-import DialogErrors from "@/components/ui/dialog/dialog-errors";
+import { Field, FieldError, FieldGroup } from "@/components/shadcn/field";
+import { Controller, useForm } from "react-hook-form";
+import { isDefinedError } from "@orpc/client";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation } from "@tanstack/react-query";
+import { rpcTanStack } from "@/lib/orpc/client";
+import { Loader2Icon } from "lucide-react";
+import { toast } from "react-toastify";
+import PasswordInput from "@/app/(auth)/_components/password-input";
+import z from "zod";
+
+const schema = z.object({ password: z.string().nonempty("Please enter your password") });
 
 export default function UsersActionConfirmDialog({
   open,
   onOpenChange,
-  initialErrors,
   onConfirm,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  initialErrors?: string[];
-  onConfirm: (password: string) => void;
+  onConfirm: (verified: boolean) => void;
 }) {
-  const [password, setPassword] = useState("");
-  const [errors, setErrors] = useState<string[]>(initialErrors ?? []);
+  const form = useForm({
+    defaultValues: { password: "" },
+    resolver: zodResolver(schema),
+  });
 
-  function handleConfirm() {
-    if (!password) {
-      setErrors(["Please enter your password"]);
-      return;
-    }
+  const confirmMutation = useMutation(
+    rpcTanStack.user.verifyPassword.mutationOptions({
+      onSuccess: () => {
+        onConfirm(true);
+        onOpenChange(false);
+      },
+      onError: (error) => {
+        if (isDefinedError(error)) {
+          if (error.code === "INVALID_CREDENTIALS") {
+            form.setError("password", {
+              message: error.message,
+            });
+          }
+        } else {
+          toast.error("Unknown error occured");
+        }
+      },
+    }),
+  );
 
-    onConfirm(password);
+  async function handleSubmit(formData: z.infer<typeof schema>) {
+    await confirmMutation.mutateAsync(formData);
   }
+
+  const isSubmitting = form.formState.isSubmitting;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -44,22 +69,28 @@ export default function UsersActionConfirmDialog({
           <DialogTitle>Confirm its you</DialogTitle>
           <DialogDescription>Enter your password to authorize these changes.</DialogDescription>
         </DialogHeader>
-        <DialogErrors errors={errors} />
-        <div className="space-y-2">
-          <Label htmlFor="password">Your password</Label>
-          <Input
-            id="password"
-            type="password"
-            required
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-          />
-        </div>
+        <form id="confirm-form" onSubmit={form.handleSubmit(handleSubmit)}>
+          <FieldGroup>
+            <Controller
+              name="password"
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <PasswordInput aria-invalid={fieldState.invalid} {...field} disabled={isSubmitting} />
+                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                </Field>
+              )}
+            />
+          </FieldGroup>
+        </form>
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+          <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>
             Cancel
           </Button>
-          <Button onClick={handleConfirm}>Confirm and save</Button>
+          <Button type="submit" form="confirm-form" disabled={isSubmitting}>
+            {isSubmitting && <Loader2Icon className="animate-spin" />}
+            {isSubmitting ? "Confirming..." : "Confirm"}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

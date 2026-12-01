@@ -3,8 +3,8 @@ import { filterCache } from "@/lib/nuqs/filter";
 import { BatchType } from "@/generated/prisma/enums";
 import { EyeIcon, LinkIcon } from "lucide-react";
 import { buttonVariants } from "@/components/shadcn/button";
-import { getServerCaller } from "@/lib/orpc/server-caller";
 import { safe } from "@orpc/client";
+import { rpcClient } from "@/lib/orpc/client";
 import EmptyState from "@/components/ui/empty-state";
 import BatchEditBtn from "./batch-edit-btn";
 import TooltipLink from "@/components/ui/tooltip-link";
@@ -12,8 +12,7 @@ import ErrorState from "@/components/ui/error-state";
 
 export default async function BatchTable({ type }: { type: BatchType }) {
   const search = filterCache.get("search");
-  const caller = await getServerCaller();
-  const { data: batches, error, definedError } = await safe(caller.batch.getList({ search, type }));
+  const { data: batches, error, definedError } = await safe(rpcClient.batch.getList({ search, type }));
 
   if (error) {
     return (

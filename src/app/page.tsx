@@ -1,7 +1,8 @@
 import { GraduationCapIcon, NotebookPenIcon, OctagonAlertIcon, Wrench } from "lucide-react";
-import { getServerCaller } from "@/lib/orpc/server-caller";
+import { requireAuthRSC } from "@/lib/auth/authenticate";
 import { Button } from "@/components/shadcn/button";
 import { safe } from "@orpc/client";
+import { rpcClient } from "@/lib/orpc/client";
 import EmptyState from "@/components/ui/empty-state";
 import Image from "next/image";
 import Link from "next/link";
@@ -9,8 +10,8 @@ import Link from "next/link";
 export const dynamic = "force-dynamic";
 
 export default async function page() {
-  const caller = await getServerCaller();
-  const { data: yearList, error, definedError } = await safe(caller.academicYear.getlist({ search: "" }));
+  const user = await requireAuthRSC({ requiredRoles: ["all"] });
+  const { data: yearList, error, definedError } = await safe(rpcClient.academicYear.getlist({ search: "" }));
 
   if (error) {
     return (
@@ -58,7 +59,7 @@ export default async function page() {
           <nav aria-label="Main navigation" className="flex flex-col gap-4">
             <Button
               disabled={yearList.length === 0}
-              className="flex w-full py text-2xl h-30 items-center"
+              className="flex w-full py text-2xl h-30 items-center hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]"
               variant="outline"
             >
               <Link href={`/grades?yearId=${yearId}`} className="flex gap-2 w-full h-full items-center justify-center">
@@ -68,7 +69,7 @@ export default async function page() {
             </Button>
             <Button
               disabled={yearList.length === 0}
-              className="flex w-full py text-2xl h-30 items-center"
+              className="flex w-full py text-2xl h-30 items-center hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]"
               variant="outline"
             >
               <Link href={`/exams?yearId=${yearId}`} className="flex gap-2 w-full h-full items-center justify-center">
@@ -76,12 +77,17 @@ export default async function page() {
                 Exams
               </Link>
             </Button>
-            <Button className="flex w-full py text-2xl h-30 items-center" variant="outline">
-              <Link href={"/setup"} className="flex gap-2 w-full h-full items-center justify-center">
-                <Wrench className="size-7" />
-                Setup
-              </Link>
-            </Button>
+            {(user.role === "admin" || user.role === "mod") && (
+              <Button
+                className="flex w-full py text-2xl h-30 items-center hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]"
+                variant="outline"
+              >
+                <Link href={"/setup"} className="flex gap-2 w-full h-full items-center justify-center">
+                  <Wrench className="size-7" />
+                  Setup
+                </Link>
+              </Button>
+            )}
           </nav>
         </div>
       </section>

@@ -1,4 +1,5 @@
 import {
+  classIdRequiredError,
   classNotFoundError,
   enrollmentIdRequiredError,
   enrollmentNotFoundError,
@@ -10,10 +11,10 @@ import {
   gradeIdRequiredError,
   gradeNotFoundError,
   marksShouldBeFromCurrentYearsError,
+  usernameRequiredError,
 } from "./exams.errors";
 import { activeYearNotFoundError } from "../academic-years/year.errors";
-import { invalidDataProvidedError, recordInUseError } from "@/lib/orpc/errors";
-import { classIdRequiredError } from "../students/student.errors";
+import { forbiddenError, invalidDataProvidedError, recordInUseError } from "@/lib/orpc/errors";
 import { protectedProcedure } from "@/lib/orpc/base";
 import { roleGuard } from "@/lib/orpc/middleware/role-guard";
 import { examService } from ".";
@@ -36,81 +37,83 @@ const examProcedure = protectedProcedure.errors({
   [invalidDataProvidedError.code]: invalidDataProvidedError,
   [recordInUseError.code]: recordInUseError,
   [classIdRequiredError.code]: classIdRequiredError,
+  [usernameRequiredError.code]: usernameRequiredError,
+  [forbiddenError.code]: forbiddenError,
 });
 
 export const examProcedures = {
   getList: examProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["all"]))
     .input(z.object({ gradeId: z.string() }))
     .handler(({ input }) => {
       return examService.getList(input.gradeId);
     }),
 
   getListItemById: examProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["all"]))
     .input(z.object({ examId: z.string() }))
     .handler(({ input }) => {
       return examService.getListItemById(input.examId);
     }),
 
   getExamSubjects: examProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["all"]))
     .input(z.object({ examId: z.string() }))
     .handler(({ input }) => {
       return examService.getExamSubjects(input.examId);
     }),
 
   getDataByEnrollmentId: examProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["all"]))
     .input(z.object({ enrollmentId: z.string() }))
     .handler(({ input }) => {
       return examService.getDataByEnrollmentId(input.enrollmentId);
     }),
 
   getTopResults: examProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["all"]))
     .input(z.object({ gradeId: z.string(), examId: z.string() }))
     .handler(({ input }) => {
       return examService.getTopResults(input.gradeId, input.examId);
     }),
 
   getExamDataForClass: examProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["all"]))
     .input(z.object({ classId: z.string(), examId: z.string() }))
     .handler(({ input }) => {
       return examService.getExamDataForClass(input.classId, input.examId);
     }),
 
   updateMarks: examProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["all"]))
     .input(z.object({ examId: z.string(), data: examMarksSchema }))
-    .handler(({ input }) => {
-      return examService.updateMarks(input.examId, input.data);
+    .handler(({ input, context }) => {
+      return examService.updateMarks(input.examId, input.data, context.user.username);
     }),
 
   create: examProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
     .input(z.object({ gradeId: z.string(), data: examSchema }))
     .handler(({ input }) => {
       return examService.create(input.gradeId, input.data);
     }),
 
   update: examProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
     .input(z.object({ examId: z.string(), data: examSchema }))
     .handler(({ input }) => {
       return examService.update(input.examId, input.data);
     }),
 
   delete: examProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
     .input(z.object({ examId: z.string() }))
     .handler(({ input }) => {
       return examService.delete(input.examId);
     }),
 
   deleteExamSubject: examProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
     .input(z.object({ id: z.string() }))
     .handler(({ input }) => {
       return examService.deleteExamSubject(input.id);

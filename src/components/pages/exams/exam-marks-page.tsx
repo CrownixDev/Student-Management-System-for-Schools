@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { ArrowDown, ArrowUp, Keyboard, Save } from "lucide-react";
+import { ArrowDown, ArrowUp, EditIcon, Keyboard, Save } from "lucide-react";
 import { Badge } from "@/components/shadcn/badge";
 import { Button } from "@/components/shadcn/button";
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/shadcn/hover-card";
@@ -13,7 +13,7 @@ import { SidebarTrigger } from "@/components/shadcn/sidebar";
 import { IStudentsListWithSubjectsItem } from "@/features/students";
 import { IClass } from "@/features/class";
 import { toast } from "react-toastify";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { rpcTanStack } from "@/lib/orpc/client";
 import { revalidateCache } from "@/lib/actions";
 import { isDefinedError } from "@orpc/client";
@@ -112,9 +112,9 @@ function ExamMarksHeader({
         </div>
       </div>
       <div className="flex shrink-0 items-center gap-2">
-        <KeyboardShortcuts />
         {isEditing ? (
           <>
+            <KeyboardShortcuts />
             <Button disabled={isSaving} type="button" variant="destructive" onClick={onCancel}>
               Cancel
             </Button>
@@ -125,7 +125,8 @@ function ExamMarksHeader({
           </>
         ) : (
           canEdit && (
-            <Button type="button" onClick={onToggleEditing}>
+            <Button type="button" variant="outline" onClick={onToggleEditing}>
+              <EditIcon />
               Edit marks
             </Button>
           )
@@ -442,6 +443,27 @@ export function ExamMarksPage({
   const drafts = draftState.source === examData ? draftState.values : {};
   const queryClient = useQueryClient();
   const router = useRouter();
+
+  // saving given canEdit before making it false because it can be false if current year is not the active year
+  const prevCanEdit = canEdit;
+  canEdit = false;
+
+  const { data: allowList, isPending: isPendingAllowList } = useQuery(
+    rpcTanStack.user.getAllowList.queryOptions({
+      staleTime: 0,
+      gcTime: 0,
+      retry: false,
+    }),
+  );
+
+  if (!isPendingAllowList && allowList) {
+    if (allowList.role === "admin" || allowList.role === "mod") {
+      canEdit = prevCanEdit;
+    }
+    if (allowList.classes.includes(examData.id)) {
+      canEdit = prevCanEdit;
+    }
+  }
 
   const updateMarksMutation = useMutation(
     rpcTanStack.exam.updateMarks.mutationOptions({

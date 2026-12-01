@@ -25,42 +25,42 @@ const subjectProcedure = protectedProcedure.errors({
 
 export const subjectProcedures = {
   getListByEnrollmentId: subjectProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["all"]))
     .input(z.object({ id: z.string() }))
     .handler(({ input }) => {
       return subjectService.getListByEnrollmentId(input.id);
     }),
 
   getList: subjectProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
     .input(z.object({ search: z.string().nullable(), category: z.enum(SubjectCategory) }))
     .handler(({ input }) => {
       return subjectService.getList({ search: input.search, category: input.category });
     }),
 
   getById: subjectProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
     .input(z.object({ id: z.string() }))
     .handler(({ input }) => {
       return subjectService.getById(input.id);
     }),
 
   create: subjectProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
     .input(subjectSchema)
     .handler(({ input }) => {
       return subjectService.create(input);
     }),
 
   update: subjectProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
     .input(z.object({ id: z.string(), data: subjectSchema }))
     .handler(({ input }) => {
       return subjectService.update(input.id, input.data);
     }),
 
   delete: subjectProcedure
-    .use(roleGuard.adaptInput(() => ["admin"]))
+    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
     .input(z.object({ id: z.string() }))
     .handler(({ input }) => {
       return subjectService.delete(input.id);

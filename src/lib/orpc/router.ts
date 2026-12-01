@@ -1,4 +1,5 @@
 import { academicYearProcedures } from "@/features/academic-years/year.procedures";
+import { authProcedures } from "@/features/auth/auth.procedures";
 import { batchProcedures } from "@/features/batch/batch.procedures,";
 import { classProcedures } from "@/features/class/class.procedures";
 import { enrollmentProcedures } from "@/features/enrollment/enrollment.procedures";
@@ -8,8 +9,11 @@ import { mediumProcedures } from "@/features/medium/medium.procedures";
 import { studentProcedures } from "@/features/students/student.procedures";
 import { subjectProcedures } from "@/features/subjects/subject.procedures";
 import { teacherProcedures } from "@/features/teachers/teachers.procedures";
+import { userProcedures } from "@/features/user/user.procedures";
 
 export const router = {
+  auth: authProcedures,
+  user: userProcedures,
   academicYear: academicYearProcedures,
   batch: batchProcedures,
   medium: mediumProcedures,
@@ -19,7 +23,7 @@ export const router = {
   exam: examProcedures,
   grade: gradeProcedures,
   class: classProcedures,
-  enrollment:enrollmentProcedures
+  enrollment: enrollmentProcedures,
 };
 
 export type AppRouter = typeof router;

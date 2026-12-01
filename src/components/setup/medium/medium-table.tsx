@@ -2,15 +2,14 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { filterCache } from "@/lib/nuqs/filter";
 import { Languages } from "lucide-react";
 import { safe } from "@orpc/client";
-import { getServerCaller } from "@/lib/orpc/server-caller";
+import { rpcClient } from "@/lib/orpc/client";
 import ErrorState from "@/components/ui/error-state";
 import MediumEditBtn from "./buttons/medium-edit-btn";
 import EmptyState from "@/components/ui/empty-state";
 
 export default async function MediumTable() {
   const search = filterCache.get("search");
-  const caller = await getServerCaller();
-  const { data: mediums, error, definedError } = await safe(caller.medium.getList({ search }));
+  const { data: mediums, error, definedError } = await safe(rpcClient.medium.getList({ search }));
 
   if (error) {
     return (

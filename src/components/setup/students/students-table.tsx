@@ -6,7 +6,7 @@ import { studentFilterCach } from "@/features/students/student.cache";
 import { getHtmlDateString } from "@/lib/utils";
 import { PageLayoutContent, PageLayoutFooter } from "@/components/ui/page/page-layout";
 import { safe } from "@orpc/client";
-import { getServerCaller } from "@/lib/orpc/server-caller";
+import { rpcClient } from "@/lib/orpc/client";
 import ErrorState from "@/components/ui/error-state";
 import EmptyState from "@/components/ui/empty-state";
 import StudentsEditBtn from "./buttons/students-edit-btn";
@@ -16,13 +16,12 @@ import StudentsEnrollmentsBtn from "./buttons/students-enrollments-btn";
 export default async function StudentsTable() {
   const { search, page, limit } = filterCache.all();
   const { gender, dobFrom, dobTo } = studentFilterCach.all();
-  const caller = await getServerCaller();
 
   const {
     data: students,
     error,
     definedError,
-  } = await safe(caller.student.getProfileList({ search, page, limit, gender, dobFrom, dobTo }));
+  } = await safe(rpcClient.student.getProfileList({ search, page, limit, gender, dobFrom, dobTo }));
 
   if (error) {
     return (

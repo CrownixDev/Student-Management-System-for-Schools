@@ -12,7 +12,7 @@ export default function ExamNewBtn({ grade }: { year: IAcademicYear; grade: IGra
 
   return (
     <>
-      <Button onClick={() => setIsOpen(true)}>
+      <Button onClick={() => setIsOpen(true)} variant="secondary">
         <PlusIcon />
         Add exam
       </Button>

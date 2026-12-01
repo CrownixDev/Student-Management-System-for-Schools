@@ -3,8 +3,16 @@ import { ACCESS_TOKEN_COOKIE, REFRESH_TOKEN_COOKIE } from "@/lib/auth/constants"
 import { clearAuthCookiesOnResponse, setAuthCookiesOnResponse } from "@/lib/auth/cookies";
 import { verifyAccessToken } from "@/lib/auth/jwt";
 import { authService } from "@/features/auth";
+import { Route } from "next";
 
-const PUBLIC_PATHS = ["/login"];
+const PUBLIC_PATHS = [
+  "/login",
+  "/register",
+  "/deactivated",
+  "/api/rpc/auth/login",
+  "/api/rpc/auth/register",
+  "/api/rpc/auth/logout",
+];
 
 function isPublicPath(pathname: string) {
   return PUBLIC_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));
@@ -13,7 +21,7 @@ function isPublicPath(pathname: string) {
 /**
  * Redirects the user to the specified pathname. Defaults to the login page.
  */
-function redirectTo(request: NextRequest, pathname: string = "/login") {
+function redirectTo(request: NextRequest, pathname: Route = "/login") {
   return NextResponse.redirect(new URL(pathname, request.url));
 }
 
@@ -46,7 +54,7 @@ export async function proxy(request: NextRequest) {
     const result = await authService.refreshSession(refreshToken);
 
     if (!result.active) {
-      const response = redirectTo(request, "/login");
+      const response = redirectTo(request, "/deactivated");
       clearAuthCookiesOnResponse(response);
       return response;
     }

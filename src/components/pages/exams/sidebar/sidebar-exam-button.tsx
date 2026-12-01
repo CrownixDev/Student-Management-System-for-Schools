@@ -6,10 +6,10 @@ import { SidebarMenuButton, SidebarMenuItem } from "../../../shadcn/sidebar";
 import { IExamListItem } from "@/features/exams";
 
 export default function SidebarExamButton({ examItem }: { examItem: IExamListItem }) {
-  const [, setQuery] = useQueryStates(idParsers);
+  const [{ examId }, setQuery] = useQueryStates(idParsers);
   return (
     <SidebarMenuItem key={examItem.id}>
-      <SidebarMenuButton isActive={false} onClick={() => setQuery({ examId: examItem.id })}>
+      <SidebarMenuButton isActive={examId === examItem.id} onClick={() => setQuery({ examId: examItem.id })}>
         <span>{examItem.name}</span>
       </SidebarMenuButton>
     </SidebarMenuItem>

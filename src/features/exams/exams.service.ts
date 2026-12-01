@@ -22,6 +22,7 @@ import { prisma } from "@/lib/prisma";
 import { StrictOmit } from "@/lib/utils";
 import {
   classNotFoundError,
+  classIdRequiredError,
   enrollmentIdRequiredError,
   enrollmentNotFoundError,
   examIdRequiredError,
@@ -32,11 +33,12 @@ import {
   gradeIdRequiredError,
   gradeNotFoundError,
   marksShouldBeFromCurrentYearsError,
+  usernameRequiredError,
 } from "./exams.errors";
 import { activeYearNotFoundError } from "../academic-years/year.errors";
-import { invalidDataProvidedError, recordInUseError } from "@/lib/orpc/errors";
-import { classIdRequiredError } from "../students/student.errors";
+import { forbiddenError, invalidDataProvidedError, recordInUseError } from "@/lib/orpc/errors";
 import z from "zod";
+import { userService } from "../user";
 
 const sortTopResults = <T extends TopResultStudent>(students: Iterable<T>): T[] =>
   Array.from(students).sort(
@@ -297,8 +299,43 @@ export class ExamService {
     };
   }
 
-  async updateMarks(examId: string, data: z.infer<typeof examMarksSchema>) {
+  async updateMarks(examId: string, data: z.infer<typeof examMarksSchema>, username: string) {
     if (!examId) throw new examIdRequiredError();
+    if (!username) throw new usernameRequiredError();
+
+    // get all classes related to marks
+    const allClasses = await Promise.all(
+      data.map((d) => {
+        return prisma.enrollment.findUnique({ where: { id: d.enrollmentId }, select: { classId: true } });
+      }),
+    );
+
+    // add those all marks to a set to remove duplicates
+    const classSet = new Set();
+    allClasses.forEach((c) => classSet.add(c?.classId));
+
+    // verify all marks comes from a one class
+    if (!(classSet.size === 1)) {
+      throw new forbiddenError();
+    }
+
+    // get the class id related to the marks
+    const classId = [...classSet][0] as string;
+    if (!classId) {
+      throw new forbiddenError();
+    }
+
+    const allowList = await userService.getAllowListByUsername(username);
+
+    // if the user is not a admin or a mod and they are not the class teacher of the class that marks related to
+    // they cannot update those marks
+    if (allowList.role !== "admin" && allowList.role !== "mod") {
+      if (!allowList.classes.includes(classId)) {
+        throw new forbiddenError();
+      }
+    }
+
+    // Continue to update marks
 
     const [activeYear, exam] = await Promise.all([
       this.yearRepository.getActiveYear(),
@@ -450,7 +487,6 @@ export class ExamService {
 
   async deleteExamSubject(eSubId: string) {
     if (!eSubId) throw new examSubjectIdRequiredError();
-    console.log(eSubId);
     const esub = await this.repository.getExamSubjectById(eSubId);
     if (!esub) throw new examSubjectNotFoundError();
     const esubRel = await this.repository.getRelationsForExamSubject(esub.examId, esub.subjectId);

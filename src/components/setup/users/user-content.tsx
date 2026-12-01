@@ -1,36 +1,69 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/shadcn/table";
 import { userRoleSelectOptions } from "@/lib/select-options";
 import { SearchIcon, UserRoundIcon } from "lucide-react";
-import { IUser, userService } from "@/features/user";
 import { Badge } from "@/components/shadcn/badge";
-import { redirect } from "next/navigation";
 import { userFilterCache } from "@/features/user/user.cache";
 import { filterCache } from "@/lib/nuqs/filter";
+import { PageLayoutContent, PageLayoutFooter } from "@/components/ui/page/page-layout";
+import { rpcClient } from "@/lib/orpc/client";
+import { safe } from "@orpc/client";
+import { UserRole } from "@/generated/prisma/enums";
 import AssignmentHoverCard from "@/components/setup/users/assignment-hover-card";
 import EmptyState from "@/components/ui/empty-state";
 import UserManageBtn from "./buttons/user-manage-btn";
 import UserStatusBtn from "./buttons/user-status-btn";
 import PagePagination from "@/components/ui/page/page-pagination";
-import { PageLayoutContent, PageLayoutFooter } from "@/components/ui/page/page-layout";
+import ErrorState from "@/components/ui/error-state";
 
 export default async function UserContent() {
   const role = userFilterCache.get("role");
+  const status = userFilterCache.get("status");
   const search = filterCache.get("search");
 
-  let users: IUser[] | null = null;
+  const {
+    data: allowList,
+    error: allowListError,
+    definedError: allowListErrorDefined,
+  } = await safe(rpcClient.user.getAllowList());
 
-  try {
-    users = await userService.getList({ search, role });
-  } catch (error) {
-    console.error("Failed to load users:", error);
-    redirect("/setup");
+  if (allowListError) {
+    return (
+      <ErrorState
+        type="absolute"
+        title={allowListErrorDefined ? allowListError.message : "Error loading user data"}
+        description="Failed to load user data. Please try reloading the page."
+      />
+    );
+  }
+
+  const { data: users, error, definedError } = await safe(rpcClient.user.getList({ search, role, status }));
+
+  if (error) {
+    return (
+      <ErrorState
+        type="absolute"
+        title={definedError ? error.message : "Error loading user list"}
+        description="Failed to load user list. Please try reloading the page."
+      />
+    );
+  }
+
+  function getBadgeVarient(role: UserRole) {
+    switch (role) {
+      case "admin":
+        return "destructive";
+      case "mod":
+        return "warning";
+      case "class_teacher":
+        return "info";
+    }
   }
 
   return (
     <>
       <PageLayoutContent className="flex flex-col overflow-hidden py-5">
         <div className="min-h-0 min-w-0 flex-1 overflow-auto rounded-lg border">
-          <Table className="min-w-[900px]" containerClassName="!overflow-visible">
+          <Table className="min-w-225" containerClassName="!overflow-visible">
             <TableHeader>
               <TableRow>
                 <TableHead className="sticky top-0 z-10 w-[26%] bg-background font-semibold">Account</TableHead>
@@ -59,7 +92,7 @@ export default async function UserContent() {
                     </div>
                   </TableCell>
                   <TableCell>
-                    <Badge variant={user.role === "admin" || user.role === "mod" ? "default" : "outline"}>
+                    <Badge variant={getBadgeVarient(user.role)}>
                       {userRoleSelectOptions.find((opt) => opt.value === user.role)?.label}
                     </Badge>
                   </TableCell>
@@ -67,7 +100,7 @@ export default async function UserContent() {
                     <AssignmentHoverCard user={user} />
                   </TableCell>
                   <TableCell>
-                    <UserStatusBtn user={user} />
+                    <UserStatusBtn user={user} currentUser={allowList} />
                   </TableCell>
                   <TableCell className="text-right">
                     <UserManageBtn user={user} />

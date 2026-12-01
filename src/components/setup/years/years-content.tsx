@@ -4,7 +4,7 @@ import { filterCache } from "@/lib/nuqs/filter";
 import { CalendarsIcon } from "lucide-react";
 import { PageLayoutContent, PageLayoutFooter } from "@/components/ui/page/page-layout";
 import { safe } from "@orpc/client";
-import { getServerCaller } from "@/lib/orpc/server-caller";
+import { rpcClient } from "@/lib/orpc/client";
 import PagePagination from "@/components/ui/page/page-pagination";
 import EmptyState from "@/components/ui/empty-state";
 import YearsEditBtn from "./buttons/years-edit-btn";
@@ -13,8 +13,7 @@ import ErrorState from "@/components/ui/error-state";
 
 export default async function YearsContent() {
   const search = filterCache.get("search");
-  const caller = await getServerCaller();
-  const { data: years, error, definedError } = await safe(caller.academicYear.getlist({ search }));
+  const { data: years, error, definedError } = await safe(rpcClient.academicYear.getlist({ search }));
 
   if (error) {
     return (

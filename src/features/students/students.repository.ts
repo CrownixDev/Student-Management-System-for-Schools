@@ -48,6 +48,7 @@ export class StudentsRepository {
         select: studentListSelect,
         take: limitNumber,
         skip: skipCount,
+        orderBy: { createdAt: "desc" },
       }),
     ]);
   }

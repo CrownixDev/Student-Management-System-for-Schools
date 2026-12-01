@@ -4,8 +4,8 @@ import { Table, TableBody, TableCell, TableRow } from "@/components/shadcn/table
 import { TypographyH1 } from "@/components/ui/typography";
 import { Separator } from "@/components/shadcn/separator";
 import { idCache } from "@/lib/nuqs/id";
-import { getServerCaller } from "@/lib/orpc/server-caller";
 import { safe } from "@orpc/client";
+import { rpcClient } from "@/lib/orpc/client";
 import ClassStudentsTable from "./class-students-table";
 import ClassStudentAddBtn from "./buttons/class-student-add-btn";
 import ClassSubjectAddBtn from "./buttons/class-subjects-add-btn";
@@ -16,8 +16,6 @@ import ErrorState from "@/components/ui/error-state";
 
 export default async function ClassDetails() {
   const classId = idCache.get("classId");
-  const caller = await getServerCaller();
-
   if (!classId) {
     return (
       <EmptyState
@@ -28,7 +26,7 @@ export default async function ClassDetails() {
     );
   }
 
-  const { data: classData, error, definedError } = await safe(caller.class.getById({ id: classId }));
+  const { data: classData, error, definedError } = await safe(rpcClient.class.getById({ id: classId }));
 
   if (error) {
     return (

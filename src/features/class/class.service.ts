@@ -110,7 +110,6 @@ export class ClassService {
           throw new classNameExistsError();
         }
       }
-      console.log(error);
       throw error;
     }
   }

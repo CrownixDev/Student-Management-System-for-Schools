@@ -514,7 +514,7 @@ function SidebarMenuButton({
     defaultTagName: "button",
     props: mergeProps<"button">(
       {
-        className: cn(sidebarMenuButtonVariants({ variant, size }), className),
+        className: cn(sidebarMenuButtonVariants({ variant, size }),"hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] data-active:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]", className),
       },
       props
     ),

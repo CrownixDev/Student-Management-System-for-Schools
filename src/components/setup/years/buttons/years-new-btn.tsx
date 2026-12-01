@@ -10,7 +10,7 @@ export default function YearsNewBtn() {
 
   return (
     <>
-      <Button onClick={() => setIsOpen(true)} className="gap-1.5 shadow-xs">
+      <Button onClick={() => setIsOpen(true)} className="gap-1.5 shadow-xs" variant="secondary">
         <PlusIcon className="size-4" />
         Add Academic Year
       </Button>

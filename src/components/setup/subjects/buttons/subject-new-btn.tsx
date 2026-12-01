@@ -10,7 +10,7 @@ export default function SubjectNewBtn({ category }: { category: SubjectCategory 
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button onClick={() => setOpen(true)} className="gap-1.5">
+      <Button onClick={() => setOpen(true)} className="gap-1.5" variant="secondary">
         <PlusIcon className="size-4" />
         Add Subject
       </Button>

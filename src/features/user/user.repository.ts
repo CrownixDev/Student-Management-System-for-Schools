@@ -3,11 +3,19 @@ import "server-only";
 import { prisma } from "@/lib/prisma";
 import { userSelect } from "./user.types";
 import { getCleanSearch, IQueryParams } from "@/lib/filter";
-import { UserFilterRole } from "./user.cache";
+import { UserFilterRole, UserFilterStatus } from "./user.cache";
 import { UserUpdateInput, UserWhereInput } from "@/generated/prisma/models";
 
 export class UserRepository {
-  async getList({ search, role }: { search?: IQueryParams["search"]; role?: UserFilterRole }) {
+  async getList({
+    search,
+    role,
+    status,
+  }: {
+    search?: IQueryParams["search"];
+    role?: UserFilterRole;
+    status: UserFilterStatus;
+  }) {
     const cleanSearch = getCleanSearch(search);
 
     let where: UserWhereInput = {};
@@ -21,6 +29,15 @@ export class UserRepository {
 
     if (role !== "all") {
       where = { ...where, role: { equals: role } };
+    }
+
+    if (status !== "all") {
+      if (status === "active") {
+        where = { ...where, isActive: true };
+      }
+      if (status === "inactive") {
+        where = { ...where, isActive: false };
+      }
     }
 
     return await prisma.user.findMany({

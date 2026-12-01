@@ -1,4 +1,4 @@
-import { UserFilterRole } from "./user.cache";
+import { UserFilterRole, UserFilterStatus } from "./user.cache";
 import { protectedProcedure } from "@/lib/orpc/base";
 import { userService } from ".";
 import { roleGuard } from "@/lib/orpc/middleware/role-guard";
@@ -23,6 +23,7 @@ export const userProcedures = {
       z.object({
         search: z.string().nullable(),
         role: z.enum(["all", "admin", "mod", "class_teacher"] satisfies UserFilterRole[]),
+        status: z.enum(["all", "active", "inactive"] satisfies UserFilterStatus[]),
       }),
     )
     .handler(({ input }) => {

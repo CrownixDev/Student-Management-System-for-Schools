@@ -17,6 +17,7 @@ import ErrorState from "@/components/ui/error-state";
 
 export default async function UserContent() {
   const role = userFilterCache.get("role");
+  const status = userFilterCache.get("status");
   const search = filterCache.get("search");
 
   const {
@@ -35,7 +36,7 @@ export default async function UserContent() {
     );
   }
 
-  const { data: users, error, definedError } = await safe(rpcClient.user.getList({ search, role }));
+  const { data: users, error, definedError } = await safe(rpcClient.user.getList({ search, role, status }));
 
   if (error) {
     return (
@@ -62,7 +63,7 @@ export default async function UserContent() {
     <>
       <PageLayoutContent className="flex flex-col overflow-hidden py-5">
         <div className="min-h-0 min-w-0 flex-1 overflow-auto rounded-lg border">
-          <Table className="min-w-[900px]" containerClassName="!overflow-visible">
+          <Table className="min-w-225" containerClassName="!overflow-visible">
             <TableHeader>
               <TableRow>
                 <TableHead className="sticky top-0 z-10 w-[26%] bg-background font-semibold">Account</TableHead>

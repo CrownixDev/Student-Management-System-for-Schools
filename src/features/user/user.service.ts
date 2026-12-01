@@ -3,7 +3,7 @@ import "server-only";
 import { IQueryParams } from "@/lib/filter";
 import { UserRepository } from "./user.repository";
 import { IUser, IUserAllowList } from "./user.types";
-import { UserFilterRole } from "./user.cache";
+import { UserFilterRole, UserFilterStatus } from "./user.cache";
 import { prisma } from "@/lib/prisma";
 import { invalidActiveStateError, usernameRequiredError, userNotFoundError } from "./user.errors";
 import { userUpdateSchema } from "./user.schema";
@@ -22,11 +22,13 @@ export class UserService {
   async getList({
     search,
     role = "all",
+    status = "all",
   }: {
     search?: IQueryParams["search"];
     role?: UserFilterRole;
+    status?: UserFilterStatus;
   }): Promise<IUser[]> {
-    const users = await this.repository.getList({ search, role });
+    const users = await this.repository.getList({ search, role, status });
     return users.map((user) => ({
       ...user,
       teacher: user.teacher

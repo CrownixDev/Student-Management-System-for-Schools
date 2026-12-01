@@ -30,5 +30,5 @@ export const getPagination = ({ page, limit }: StrictOmit<IQueryParams, "search"
 
 export const getCleanSearch = (search: undefined | null | string): string => {
   const cleanSearch = search === "undefined" || search === "null" || !search ? "" : search;
-  return cleanSearch;
+  return cleanSearch.trim();
 };

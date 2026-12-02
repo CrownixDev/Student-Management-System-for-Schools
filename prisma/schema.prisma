@@ -84,11 +84,22 @@ model Batch {
   updatedAt DateTime @updatedAt
 }
 
+model Stream {
+  id   String @id @default(uuid())
+  name String // "Technology"
+
+  gradeLevels GradeLevel[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
 // School Grade
 model GradeLevel {
   id             String  @id @default(uuid())
   academicYearId String
   batchId        String?
+  streamId       String?
 
   name String // "Grade 12"
 
@@ -96,11 +107,12 @@ model GradeLevel {
   exams        Exam[]
   academicYear AcademicYear @relation(fields: [academicYearId], references: [id])
   batch        Batch?       @relation(fields: [batchId], references: [id])
+  stream       Stream?      @relation(fields: [streamId], references: [id])
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@unique([academicYearId, name])
+  @@unique([academicYearId, name, streamId])
 }
 
 model Medium {

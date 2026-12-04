@@ -154,7 +154,6 @@ export class ClassService {
 
     try {
       await prisma.$transaction(async (tx) => {
-        await tx.userClass.deleteMany({ where: { classId } });
         await tx.classSubject.deleteMany({ where: { classId } });
         await tx.class.delete({ where: { id: classId } });
       });

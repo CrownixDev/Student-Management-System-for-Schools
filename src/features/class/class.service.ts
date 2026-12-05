@@ -31,6 +31,7 @@ export class ClassService {
       name: classData.name,
       teacher: classData.teacher,
       gradeLevel: classData.gradeLevel,
+      stream: classData.stream,
       enrollments: classData.enrollments,
       subjects: classData.classSubjects.map((sub) => ({
         id: sub.subject.id,
@@ -67,6 +68,7 @@ export class ClassService {
     return classList.map((classItem) => ({
       id: classItem.id,
       name: classItem.name,
+      stream: classItem.stream,
       studentCount: classItem.enrollments.length,
     }));
   }
@@ -78,6 +80,7 @@ export class ClassService {
       id: classItem.id,
       name: classItem.name,
       studentCount: classItem.enrollments.length,
+      stream: classItem.stream,
       subjects: classItem.classSubjects.map((csub) => ({
         id: csub.subject.id,
         name: csub.subject.name,
@@ -102,6 +105,7 @@ export class ClassService {
       await this.repository.create({
         name: parsedRes.data.name,
         gradeLevel: { connect: { id: gradeId } },
+        stream: parsedRes.data.streamId ? { connect: { id: parsedRes.data.streamId } } : undefined,
         teacher: parsedRes.data.teacherId ? { connect: { id: parsedRes.data.teacherId } } : undefined,
       });
     } catch (error) {
@@ -126,6 +130,7 @@ export class ClassService {
       await this.repository.update(classId, {
         name: parsedRes.data.name,
         teacher: parsedRes.data.teacherId ? { connect: { id: parsedRes.data.teacherId } } : { disconnect: {} },
+        stream: parsedRes.data.streamId ? { connect: { id: parsedRes.data.streamId } } : undefined,
       });
     } catch (error) {
       if (error instanceof PrismaClientKnownRequestError) {

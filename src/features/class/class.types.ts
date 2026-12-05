@@ -4,6 +4,12 @@ import { ClassGetPayload, ClassSelect } from "@/generated/prisma/models";
 export const classListItemSelect = {
   id: true,
   name: true,
+  stream: {
+    select: {
+      id: true,
+      name: true,
+    },
+  },
   enrollments: {
     select: { id: true },
   },
@@ -12,6 +18,10 @@ export const classListItemSelect = {
 export type IClassListItem = {
   id: Class["id"];
   name: Class["name"];
+  stream: {
+    id: string;
+    name: string;
+  } | null;
   studentCount: number;
 };
 
@@ -20,6 +30,12 @@ export const classListWithSubjectsItemSelect = {
   name: true,
   enrollments: {
     select: { id: true },
+  },
+  stream: {
+    select: {
+      id: true,
+      name: true,
+    },
   },
   classSubjects: {
     select: {
@@ -37,6 +53,10 @@ export const classListWithSubjectsItemSelect = {
 export type IClassListWithSubjectsItem = {
   id: Class["id"];
   name: Class["name"];
+  stream: {
+    id: string;
+    name: string;
+  } | null;
   studentCount: number;
   subjects: {
     id: string;
@@ -50,10 +70,17 @@ export type IClassList = IClassListItem[];
 export const classSelect = {
   id: true,
   name: true,
+  stream: {
+    select: {
+      id: true,
+      name: true,
+    },
+  },
   gradeLevel: {
     select: {
       id: true,
       name: true,
+      useStreams: true,
       academicYear: { select: { id: true, name: true, isCurrent: true } },
       batch: { select: { id: true, name: true } },
     },
@@ -78,7 +105,7 @@ export const classSelect = {
 } satisfies ClassSelect;
 
 export interface IClass extends ClassGetPayload<{
-  select: Omit<typeof classSelect, "teacher"> & { teacher: typeof classSelect.teacher };
+  select: typeof classSelect;
 }> {
   subjects: {
     id: Subject["id"];

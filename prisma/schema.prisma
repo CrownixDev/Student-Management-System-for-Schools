@@ -291,7 +291,7 @@ model Exam {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@unique([gradeLevelId, name])
+  @@unique([gradeLevelId, name, streamId])
 }
 
 model ExamSubject {

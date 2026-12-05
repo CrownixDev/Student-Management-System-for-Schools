@@ -5,13 +5,7 @@ import { IGradeListItem, IGradeListItemForYear, IGradeWithClassesItem } from "./
 import { IQueryParams } from "@/lib/filter";
 import { gradeSchema } from "@/features/grades/grades.schema";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/client";
-import {
-  gradeIdRequiredError,
-  gradeNameExistsError,
-  gradeNotFoundError,
-  gradeStreamsInUseError,
-  yearIdRequiredError,
-} from "./grades.errors";
+import { gradeIdRequiredError, gradeNameExistsError, gradeNotFoundError, yearIdRequiredError } from "./grades.errors";
 import { invalidDataProvidedError, recordInUseError } from "@/lib/orpc/errors";
 import z from "zod";
 
@@ -95,16 +89,9 @@ export class GradesService {
       throw new invalidDataProvidedError();
     }
 
-    const relations = await this.repository.getStreamRelations(gradeId);
-    const hasRelations = relations.some((rel) => rel.streamId !== null);
-    if (!data.useStreams && hasRelations) {
-      throw new gradeStreamsInUseError();
-    }
-
     try {
       await this.repository.update(gradeId, {
         name: parsedRes.data.name,
-        useStreams: parsedRes.data.useStreams,
       });
     } catch (error) {
       if (error instanceof PrismaClientKnownRequestError) {

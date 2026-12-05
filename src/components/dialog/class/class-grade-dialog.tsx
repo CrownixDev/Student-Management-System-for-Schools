@@ -82,7 +82,7 @@ export default function ClassGradeDialog({
 
   async function handleSubmit(formData: z.infer<typeof gradeSchema>) {
     if (isEditing && data && data.id) {
-      await updateMutation.mutateAsync({ id: data.id, data: formData });
+      await updateMutation.mutateAsync({ id: data.id, data: { name: formData.name } });
     } else {
       if (year) {
         await createMutation.mutateAsync({ yearId: year.id, data: formData });
@@ -135,28 +135,29 @@ export default function ClassGradeDialog({
                   </Field>
                 )}
               />
-              <Controller
-                name="useStreams"
-                control={form.control}
-                render={({ field, fieldState }) => (
-                  <Field orientation="horizontal" className="items-start ">
-                    <Field>
-                      <FieldLabel htmlFor="grade-use-streams">Use Streams</FieldLabel>
-                      <FieldDescription>
-                        This will allow you to use streams when creating classes and exams
-                      </FieldDescription>
+              {!isEditing && (
+                <Controller
+                  name="useStreams"
+                  control={form.control}
+                  render={({ field }) => (
+                    <Field orientation="horizontal" className="items-start ">
+                      <Field>
+                        <FieldLabel htmlFor="grade-use-streams">Use Streams</FieldLabel>
+                        <FieldDescription>
+                          This will allow you to use streams when creating classes and exams. You can&apos;t change this
+                          later
+                        </FieldDescription>
+                      </Field>
+                      <Switch
+                        id="grade-use-streams"
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                        disabled={form.formState.isSubmitting}
+                      />
                     </Field>
-                    <Switch
-                      id="grade-use-streams"
-                      checked={field.value}
-                      onCheckedChange={field.onChange}
-                      aria-invalid={fieldState.invalid}
-                      disabled={form.formState.isSubmitting}
-                    />
-                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-                  </Field>
-                )}
-              />
+                  )}
+                />
+              )}
             </FieldGroup>
           </form>
 

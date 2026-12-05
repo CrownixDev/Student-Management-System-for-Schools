@@ -89,10 +89,6 @@ export class GradesRepository {
     });
   }
 
-  async getStreamRelations(gradeId: string) {
-    return await prisma.class.findMany({ where: { gradeLevelId: gradeId } });
-  }
-
   async create(data: GradeLevelCreateInput) {
     return await prisma.gradeLevel.create({ data });
   }

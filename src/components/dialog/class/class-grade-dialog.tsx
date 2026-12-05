@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/shadcn/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/shadcn/dialog";
-import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/shadcn/field";
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/shadcn/field";
 import { Input } from "@/components/shadcn/input";
 import { useState } from "react";
 import { IGradeListItem } from "@/features/grades";
@@ -18,6 +18,7 @@ import { revalidateCache } from "@/lib/actions";
 import { isDefinedError } from "@orpc/client";
 import DeleteConfirmationDialog from "../delete-confirmation-dialog";
 import z from "zod";
+import { Switch } from "@/components/shadcn/switch";
 
 export default function ClassGradeDialog({
   open,
@@ -35,9 +36,10 @@ export default function ClassGradeDialog({
   const isEditing = Boolean(data?.id);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const form = useForm<z.infer<typeof gradeSchema>>({
+  const form = useForm({
     defaultValues: {
       name: data?.name ?? "Grade 1",
+      useStreams: data?.useStreams ?? false,
     },
     resolver: zodResolver(gradeSchema),
   });
@@ -126,6 +128,28 @@ export default function ClassGradeDialog({
                       {...field}
                       id="grade-name"
                       placeholder="e.g. Grade 10"
+                      aria-invalid={fieldState.invalid}
+                      disabled={form.formState.isSubmitting}
+                    />
+                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                  </Field>
+                )}
+              />
+              <Controller
+                name="useStreams"
+                control={form.control}
+                render={({ field, fieldState }) => (
+                  <Field orientation="horizontal" className="items-start ">
+                    <Field>
+                      <FieldLabel htmlFor="grade-use-streams">Use Streams</FieldLabel>
+                      <FieldDescription>
+                        This will allow you to use streams when creating classes and exams
+                      </FieldDescription>
+                    </Field>
+                    <Switch
+                      id="grade-use-streams"
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
                       aria-invalid={fieldState.invalid}
                       disabled={form.formState.isSubmitting}
                     />

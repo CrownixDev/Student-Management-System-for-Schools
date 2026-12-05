@@ -1,9 +1,11 @@
-import { Batch, Class, GradeLevel } from "@/generated/prisma/client";
+import { Batch, GradeLevel } from "@/generated/prisma/client";
 import { GradeLevelGetPayload, GradeLevelSelect } from "@/generated/prisma/models";
+import { classListItemSelect, IClassListItem } from "../class";
 
 export const gradeListSelect = {
   id: true,
   name: true,
+  useStreams: true,
 } satisfies GradeLevelSelect;
 
 export type IGradeListItem = GradeLevelGetPayload<{
@@ -17,6 +19,7 @@ export interface IGradeListItemForYear extends IGradeListItem {
 export const gradesSelect = {
   id: true,
   name: true,
+  useStreams: true,
   academicYear: { select: { id: true, name: true, isCurrent: true } },
   batch: {
     select: {
@@ -26,25 +29,19 @@ export const gradesSelect = {
     },
   },
   classes: {
-    select: {
-      id: true,
-      name: true,
-    },
+    select: classListItemSelect,
   },
 } satisfies GradeLevelSelect;
 
 export type IGradeWithClassesItem = {
   id: GradeLevel["id"];
   name: GradeLevel["name"];
+  useStreams: boolean;
   academicYear: { id: string; name: string; isCurrent: boolean };
   batch: {
     id: Batch["id"];
     name: Batch["name"];
     type: Batch["type"];
   } | null;
-  classes: {
-    id: Class["id"];
-    name: Class["name"];
-    studentCount: number;
-  }[];
+  classes: IClassListItem[];
 };

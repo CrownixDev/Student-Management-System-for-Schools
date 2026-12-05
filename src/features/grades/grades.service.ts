@@ -5,7 +5,13 @@ import { IGradeListItem, IGradeListItemForYear, IGradeWithClassesItem } from "./
 import { IQueryParams } from "@/lib/filter";
 import { gradeSchema } from "@/features/grades/grades.schema";
 import { PrismaClientKnownRequestError } from "@prisma/client/runtime/client";
-import { gradeIdRequiredError, gradeNameExistsError, gradeNotFoundError, yearIdRequiredError } from "./grades.errors";
+import {
+  gradeIdRequiredError,
+  gradeNameExistsError,
+  gradeNotFoundError,
+  gradeStreamsInUseError,
+  yearIdRequiredError,
+} from "./grades.errors";
 import { invalidDataProvidedError, recordInUseError } from "@/lib/orpc/errors";
 import z from "zod";
 
@@ -24,6 +30,7 @@ export class GradesService {
       .map((grade) => ({
         id: grade.id,
         name: grade.name,
+        useStreams: grade.useStreams,
         classCount: grade.classes.length,
       }))
       .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
@@ -45,11 +52,13 @@ export class GradesService {
       .map((grade) => ({
         id: grade.id,
         name: grade.name,
+        useStreams: grade.useStreams,
         academicYear: grade.academicYear,
         batch: grade.batch,
         classes: grade.classes.map((classItem) => ({
           id: classItem.id,
           name: classItem.name,
+          stream: classItem.stream,
           studentCount: classItem.enrollments.length,
         })),
       }))
@@ -66,6 +75,7 @@ export class GradesService {
       await this.repository.create({
         academicYear: { connect: { id: yearId } },
         name: parsedRes.data.name,
+        useStreams: parsedRes.data.useStreams,
       });
     } catch (error) {
       if (error instanceof PrismaClientKnownRequestError) {
@@ -85,9 +95,16 @@ export class GradesService {
       throw new invalidDataProvidedError();
     }
 
+    const relations = await this.repository.getStreamRelations(gradeId);
+    const hasRelations = relations.some((rel) => rel.streamId !== null);
+    if (!data.useStreams && hasRelations) {
+      throw new gradeStreamsInUseError();
+    }
+
     try {
       await this.repository.update(gradeId, {
         name: parsedRes.data.name,
+        useStreams: parsedRes.data.useStreams,
       });
     } catch (error) {
       if (error instanceof PrismaClientKnownRequestError) {

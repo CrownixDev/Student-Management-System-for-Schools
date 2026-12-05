@@ -1,5 +1,11 @@
 import { protectedProcedure } from "@/lib/orpc/base";
-import { gradeIdRequiredError, gradeNameExistsError, gradeNotFoundError, yearIdRequiredError } from "./grades.errors";
+import {
+  gradeIdRequiredError,
+  gradeNameExistsError,
+  gradeNotFoundError,
+  gradeStreamsInUseError,
+  yearIdRequiredError,
+} from "./grades.errors";
 import { invalidDataProvidedError, recordInUseError } from "@/lib/orpc/errors";
 import { roleGuard } from "@/lib/orpc/middleware/role-guard";
 import z from "zod";
@@ -13,6 +19,7 @@ const gradeProcedure = protectedProcedure.errors({
   [yearIdRequiredError.code]: yearIdRequiredError,
   [invalidDataProvidedError.code]: invalidDataProvidedError,
   [recordInUseError.code]: recordInUseError,
+  [gradeStreamsInUseError.code]: gradeStreamsInUseError,
 });
 
 export const gradeProcedures = {

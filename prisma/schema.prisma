@@ -101,7 +101,8 @@ model GradeLevel {
   academicYearId String
   batchId        String?
 
-  name String // "Grade 12"
+  name       String // "Grade 12"
+  useStreams Boolean @default(false)
 
   classes      Class[]
   exams        Exam[]

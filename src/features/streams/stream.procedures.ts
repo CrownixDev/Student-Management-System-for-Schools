@@ -22,6 +22,13 @@ export const streamProcedures = {
       return streamService.getList({ search: input.search });
     }),
 
+  getListItemById: streamProcedure
+    .use(roleGuard.adaptInput(() => ["all"]))
+    .input(z.object({ streamId: z.string() }))
+    .handler(({ input }) => {
+      return streamService.getListItemById(input.streamId);
+    }),
+
   getAsOptions: streamProcedure.use(roleGuard.adaptInput(() => ["admin", "mod"])).handler(async () => {
     return await streamService.getAsOptions();
   }),

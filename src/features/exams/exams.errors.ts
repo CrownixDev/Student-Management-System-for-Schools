@@ -51,3 +51,7 @@ export const marksShouldBeFromCurrentYearsError = error("MARKS_NOT_IN_CURRENT_YE
 export const usernameRequiredError = error("USERNAME_REQUIRED", {
   message: "Username required",
 });
+
+export const streamIdRequiredError = error("STREAM_ID_REQUIRED", {
+  message: "Stream ID required",
+});

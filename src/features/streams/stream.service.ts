@@ -16,6 +16,13 @@ export class StreamService {
     return await this.repository.getList({ search });
   }
 
+  async getListItemById(streamId: string): Promise<IStreamListItem> {
+    if (!streamId) throw new streamIdRequiredError();
+    const stream = await this.repository.getListItemById(streamId);
+    if (!stream) throw new streamNotFoundError();
+    return stream;
+  }
+
   async getAsOptions(): Promise<IStreamOption[]> {
     const streamList = await this.repository.getList({});
     return streamList.map((stream) => ({ value: stream.id, label: stream.name }));

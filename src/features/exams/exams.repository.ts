@@ -1,7 +1,7 @@
 import "server-only";
 
 import { examListSelect, examSelect, examSubjectSelect } from "./exams.types";
-import { ExamCreateInput, ExamUpdateInput } from "@/generated/prisma/models";
+import { ExamCreateInput, ExamUpdateInput, ExamWhereInput } from "@/generated/prisma/models";
 import { TransactionClient } from "@/generated/prisma/internal/prismaNamespace";
 import { prisma } from "@/lib/prisma";
 
@@ -10,9 +10,13 @@ export class ExamRepository {
     return client ?? prisma;
   }
 
-  async getList(gradeId: string) {
+  async getCount(where: ExamWhereInput) {
+    return await prisma.exam.count({ where });
+  }
+
+  async getList(gradeId: string, streamId: string | undefined = undefined) {
     return await prisma.exam.findMany({
-      where: { gradeLevelId: gradeId },
+      where: { gradeLevelId: gradeId, streamId },
       select: examListSelect,
       orderBy: { createdAt: "asc" },
     });

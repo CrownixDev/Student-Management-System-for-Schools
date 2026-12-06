@@ -28,6 +28,7 @@ import { toast } from "react-toastify";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { rpcTanStack } from "@/lib/orpc/client";
 import { revalidateCache } from "@/lib/actions";
+import { IStreamListItem } from "@/features/streams";
 import { isDefinedError } from "@orpc/client";
 import DeleteConfirmationDialog from "../delete-confirmation-dialog";
 import SubjectPickerDialog from "../subject-picker-dialog";
@@ -38,10 +39,11 @@ interface ExamDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   grade?: { id: string; name: string };
+  stream?: IStreamListItem;
   data?: IExamListItem | null;
 }
 
-export default function ExamDialog({ open, onOpenChange, grade, data }: ExamDialogProps) {
+export default function ExamDialog({ open, onOpenChange, grade, stream, data }: ExamDialogProps) {
   const queryClient = useQueryClient();
   const [isSelectSubjectsOpen, setIsSelectSubjectsOpen] = useState(false);
   const [isSubjectDeleting, setIsSubjectDeleting] = useState<{ open: boolean; index: number | null }>({
@@ -172,7 +174,7 @@ export default function ExamDialog({ open, onOpenChange, grade, data }: ExamDial
       await updateMutation.mutateAsync({ examId: data.id, data: formData });
     } else {
       if (grade) {
-        await createMutation.mutateAsync({ gradeId: grade.id, data: formData });
+        await createMutation.mutateAsync({ gradeId: grade.id, data: formData, streamId: stream?.id });
       }
     }
   }

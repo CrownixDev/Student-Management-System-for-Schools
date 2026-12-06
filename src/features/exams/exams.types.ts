@@ -17,6 +17,7 @@ export type IExamSubject = ExamSubjectGetPayload<{
 export const examListSelect = {
   id: true,
   name: true,
+  stream: { select: { id: true, name: true } },
   gradeLevel: {
     select: {
       id: true,
@@ -34,6 +35,7 @@ export type IExamListItem = ExamGetPayload<{
 export const examSelect = {
   id: true,
   name: true,
+  stream: { select: { id: true, name: true } },
   examSubjects: {
     select: {
       subject: {
@@ -60,6 +62,7 @@ export type IExam = ExamGetPayload<{
 export interface IExamByEnrollmentId {
   id: string;
   name: string;
+  stream: { id: string; name: string } | null;
   subjects: {
     id: Subject["id"];
     name: Subject["name"];

@@ -21,6 +21,13 @@ export class StreamRepository {
     });
   }
 
+  async getListItemById(streamId: string) {
+    return await prisma.stream.findUnique({
+      where: { id: streamId },
+      select: streamSelect,
+    });
+  }
+
   async getRelations(id: string) {
     return await prisma.stream.findUnique({
       where: { id },

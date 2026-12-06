@@ -33,6 +33,13 @@ export class GradesRepository {
     });
   }
 
+  async getListItemByExamId(examId: string) {
+    return await prisma.gradeLevel.findFirst({
+      where: { exams: { some: { id: examId } } },
+      select: gradeListSelect,
+    });
+  }
+
   async getAllStudentsWithResults(gradeId: string, examId: string) {
     return await prisma.gradeLevel.findUnique({
       where: { id: gradeId },

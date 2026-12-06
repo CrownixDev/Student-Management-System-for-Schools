@@ -10,16 +10,26 @@ import { rpcClient } from "@/lib/orpc/client";
 import EmptyState from "@/components/ui/empty-state";
 import ExamCard from "./exam-card";
 import ExamNewBtn from "./button/exam-new-btn";
+import { IStreamListItem } from "@/features/streams";
 
 export default async function ExamsDetails() {
   const gradeId = idCache.get("gradeId");
+  const streamId = idCache.get("streamId");
 
   let activeYear: IAcademicYear | null = null;
   let grade: IGradeListItem | null = null;
+  let stream: IStreamListItem | null = null;
   let exams: IExamListItem[] = [];
 
   try {
     if (gradeId) grade = await rpcClient.grade.getListItemById({ gradeId });
+  } catch (err) {
+    console.error("Failed to load grades:", err);
+    redirect("/setup/exams");
+  }
+
+  try {
+    if (grade?.useStreams && streamId) stream = await rpcClient.stream.getListItemById({ streamId });
   } catch (err) {
     console.error("Failed to load grades:", err);
     redirect("/setup/exams");
@@ -34,14 +44,14 @@ export default async function ExamsDetails() {
 
   if (gradeId) {
     try {
-      exams = await rpcClient.exam.getList({ gradeId });
+      exams = await rpcClient.exam.getList({ gradeId, streamId: streamId ?? undefined });
     } catch (err) {
       console.error("Failed to load exams list:", err);
       redirect("/setup");
     }
   }
 
-  if (!grade) {
+  if (!grade || (grade.useStreams && !stream)) {
     return (
       <EmptyState
         icon={GraduationCapIcon}
@@ -54,8 +64,10 @@ export default async function ExamsDetails() {
   return (
     <main className="flex-1 overflow-y-auto mx-auto w-full max-w-5xl space-y-6 px-8 py-8">
       <header className="flex items-start justify-between gap-4">
-        <TypographyH1>{grade.name}</TypographyH1>
-        <ExamNewBtn year={activeYear} grade={grade} />
+        <TypographyH1>
+          {grade.name} {stream?.name ? stream.name : null}
+        </TypographyH1>
+        <ExamNewBtn grade={grade} stream={stream ?? undefined} />
       </header>
       <Separator />
       <TypographyH2>

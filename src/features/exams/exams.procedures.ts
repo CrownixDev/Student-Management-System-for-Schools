@@ -11,6 +11,7 @@ import {
   gradeIdRequiredError,
   gradeNotFoundError,
   marksShouldBeFromCurrentYearsError,
+  streamIdRequiredError,
   usernameRequiredError,
 } from "./exams.errors";
 import { activeYearNotFoundError } from "../academic-years/year.errors";
@@ -39,14 +40,15 @@ const examProcedure = protectedProcedure.errors({
   [classIdRequiredError.code]: classIdRequiredError,
   [usernameRequiredError.code]: usernameRequiredError,
   [forbiddenError.code]: forbiddenError,
+  [streamIdRequiredError.code]: streamIdRequiredError,
 });
 
 export const examProcedures = {
   getList: examProcedure
     .use(roleGuard.adaptInput(() => ["all"]))
-    .input(z.object({ gradeId: z.string() }))
+    .input(z.object({ gradeId: z.string(), streamId: z.string().optional() }))
     .handler(({ input }) => {
-      return examService.getList(input.gradeId);
+      return examService.getList(input);
     }),
 
   getListItemById: examProcedure
@@ -93,9 +95,9 @@ export const examProcedures = {
 
   create: examProcedure
     .use(roleGuard.adaptInput(() => ["admin", "mod"]))
-    .input(z.object({ gradeId: z.string(), data: examSchema }))
+    .input(z.object({ gradeId: z.string(), streamId: z.string().optional(), data: examSchema }))
     .handler(({ input }) => {
-      return examService.create(input.gradeId, input.data);
+      return examService.create(input);
     }),
 
   update: examProcedure

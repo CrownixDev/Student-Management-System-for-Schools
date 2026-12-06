@@ -1,7 +1,7 @@
 import { Badge } from "@/components/shadcn/badge";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/shadcn/collapsible";
 import { IGradeWithClassesItem } from "@/features/grades";
-import { ChevronRightIcon } from "lucide-react";
+import { ChevronRightIcon, WaypointsIcon } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/shadcn/tooltip";
 import { IClassListItem } from "@/features/class";
 import { IStreamListItem } from "@/features/streams";
@@ -9,6 +9,7 @@ import ClassSidebarBtn from "./buttons/class-sidebar-btn";
 import ClassGradeEditBtn from "./buttons/class-grade-edit-btn";
 import ClassAssignBatchBtn from "./buttons/class-assign-batch-btn";
 import ClassNewBtn from "./buttons/class-new-btn";
+import EmptyState from "@/components/ui/empty-state";
 
 export default function ClassSidebarItem({
   open = false,
@@ -98,9 +99,18 @@ export default function ClassSidebarItem({
       </div>
       <CollapsibleContent className="ml-2">
         <div className="space-y-0.5 px-2 pb-2">
-          {grade.useStreams ? (
-            renderClassList
-          ) : (
+          {grade.useStreams && streams.length > 0 && renderClassList}
+
+          {grade.useStreams && streams.length === 0 && (
+            <EmptyState
+              noBorder
+              icon={WaypointsIcon}
+              title="No streams found"
+              description="Please add streams first to view them here."
+            />
+          )}
+
+          {!grade.useStreams && (
             <>
               {grade.classes.map((item) => (
                 <ClassSidebarBtn key={item.id} classItem={item} />

@@ -72,7 +72,7 @@ export class StreamService {
     const stream = await this.repository.getRelations(streamId);
     if (!stream) throw new streamNotFoundError();
 
-    const hasRelations = stream.gradeLevels.length > 0;
+    const hasRelations = stream.classes.length > 0;
 
     if (hasRelations) {
       throw new recordInUseError();

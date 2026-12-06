@@ -25,7 +25,7 @@ export class StreamRepository {
     return await prisma.stream.findUnique({
       where: { id },
       select: {
-        gradeLevels: { select: { id: true } },
+        classes: { select: { id: true } },
       },
     });
   }

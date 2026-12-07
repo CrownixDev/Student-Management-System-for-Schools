@@ -1,0 +1,123 @@
+import { Badge } from "@/components/shadcn/badge";
+import { buttonVariants } from "@/components/shadcn/button";
+import { Separator } from "@/components/shadcn/separator";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+} from "@/components/shadcn/sidebar";
+import { IAcademicYear } from "@/features/academic-years";
+import { ArrowLeftIcon, HousesIcon, WaypointsIcon } from "lucide-react";
+import { IGradeListItem } from "@/features/grades";
+import { IBatchListItem } from "@/features/batch";
+import { TypographyH2, TypographyP } from "@/components/ui/typography";
+import { redirect } from "next/navigation";
+import { idCache } from "@/lib/nuqs/id";
+import { rpcClient } from "@/lib/orpc/client";
+import AppSidebarFooter from "@/components/ui/sidebar/sidebar-footer";
+import StreamSelector from "@/components/ui/stream-selector";
+import EmptyState from "@/components/ui/empty-state";
+import Link from "next/link";
+import React from "react";
+
+export default async function SidebarContentPage({ params, searchParams }: PageProps<"/grades/[gradeId]">) {
+  const { yearId, batchId, streamId } = await idCache.parse(searchParams);
+  const { gradeId } = await params;
+
+  let yearData: IAcademicYear | null = null;
+  let gradeData: IGradeListItem | null = null;
+  let batchData: IBatchListItem | null = null;
+
+  try {
+    if (yearId) yearData = await rpcClient.academicYear.getListItemById({ id: yearId });
+    if (gradeId) gradeData = await rpcClient.grade.getListItemById({ gradeId });
+    if (batchId) batchData = await rpcClient.batch.getListItemById({ id: batchId });
+  } catch {
+    redirect("/");
+  }
+
+  const isValidBatchId = batchId && batchId !== "null";
+
+  if (!yearId || !gradeId || !yearData || !gradeData || (isValidBatchId && !batchData)) {
+    redirect("/");
+  }
+
+  const classList = await rpcClient.class.getList({ gradeId, streamId: streamId || undefined });
+
+  function renderClassList(): React.ReactNode {
+    if (gradeData?.useStreams && !streamId) {
+      return null;
+    }
+
+    return classList.map((classItem) => (
+      <SidebarMenuItem key={classItem.id}>
+        <SidebarMenuButton
+          render={
+            <Link
+              href={`/grades/${gradeId}/classes/${classItem.id}?yearId=${yearId}${batchData ? "&batchId=" + batchId : ""}${streamId ? "&streamId=" + streamId : ""}`}
+            />
+          }
+        >
+          <span className="truncate">{classItem.name}</span>
+          <Badge variant="outline" className="ml-auto h-5 px-1.5 text-[11px]">
+            {classItem.studentCount}
+          </Badge>
+        </SidebarMenuButton>
+      </SidebarMenuItem>
+    ));
+  }
+
+  return (
+    <Sidebar>
+      <SidebarHeader>
+        <Link
+          href={`/grades?${batchData ? "batchId=" + batchId : "yearId=" + yearId}`}
+          className={buttonVariants({ variant: "link", className: "w-fit hover:no-underline!" })}
+        >
+          <ArrowLeftIcon />
+          Back to {batchData ? "batch" : "grades"}
+        </Link>
+        <div className="flex w-full items-center gap-2">
+          <TypographyH2>{gradeData.name}</TypographyH2>
+          <TypographyP>({yearData.name})</TypographyP>
+        </div>
+        {gradeData?.useStreams && <StreamSelector />}
+        <Separator />
+      </SidebarHeader>
+      <SidebarContent>
+        <SidebarGroup className="flex-1">
+          <TypographyP>All Classes</TypographyP>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {renderClassList()}
+
+              {gradeData.useStreams && !streamId && (
+                <EmptyState
+                  icon={WaypointsIcon}
+                  title="Select a stream"
+                  description="Please select a stream to view the classes"
+                  noBorder
+                />
+              )}
+
+              {classList.length === 0 && (
+                <EmptyState
+                  icon={HousesIcon}
+                  title="No classes found"
+                  description={`Start by adding classes to this ${gradeData.useStreams ? "stream" : "grade"}`}
+                  noBorder
+                />
+              )}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+      <AppSidebarFooter />
+    </Sidebar>
+  );
+}

@@ -62,9 +62,9 @@ export class ClassService {
     }));
   }
 
-  async getList(gradeId: string): Promise<IClassList> {
+  async getList(gradeId: string, streamId?: string): Promise<IClassList> {
     if (!gradeId) throw new gradeIdRequiredError();
-    const classList = await this.repository.getList(gradeId);
+    const classList = await this.repository.getList(gradeId, streamId);
     return classList.map((classItem) => ({
       id: classItem.id,
       name: classItem.name,

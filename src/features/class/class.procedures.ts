@@ -43,9 +43,9 @@ export const classProcedures = {
 
   getList: classProcedure
     .use(roleGuard.adaptInput(() => ["all"]))
-    .input(z.object({ gradeId: z.string() }))
+    .input(z.object({ gradeId: z.string(), streamId: z.string().optional() }))
     .handler(({ input }) => {
-      return classService.getList(input.gradeId);
+      return classService.getList(input.gradeId, input.streamId);
     }),
 
   getListWithSubjects: classProcedure

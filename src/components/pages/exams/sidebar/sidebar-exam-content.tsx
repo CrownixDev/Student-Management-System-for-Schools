@@ -63,7 +63,7 @@ export default function SidebarExamContent({
         <EmptyState
           icon={WaypointsIcon}
           title="Select a stream"
-          description="Please select a stream to view the classes"
+          description="Please select a stream to view the exams"
           noBorder
         />
       );

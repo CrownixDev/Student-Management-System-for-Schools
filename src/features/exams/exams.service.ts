@@ -92,7 +92,7 @@ export class ExamService {
       throw new enrollmentNotFoundError();
     }
 
-    const exams = await this.repository.getList(enrollment.class.gradeLevelId);
+    const exams = await this.repository.getList(enrollment.class.gradeLevelId, enrollment.class.stream?.id);
 
     const marksByExamAndSubject = new Map(
       enrollment.marks.map((mark) => [`${mark.examSubject.examId}:${mark.examSubject.subjectId}`, mark]),
@@ -121,21 +121,13 @@ export class ExamService {
     }));
   }
 
-  async getTopResults(gradeId: string, examId: string, streamId?: string): Promise<IExamTopResults> {
-    if (!gradeId) throw new gradeIdRequiredError();
+  async getTopResults(examId: string): Promise<IExamTopResults> {
     if (!examId) throw new examIdRequiredError();
 
-    const useStreams = await this.gradesRepository.useStreams(gradeId);
-    if (useStreams && !streamId) {
-      throw new streamIdRequiredError();
-    }
-
-    const [exam, grade] = await Promise.all([
-      this.getListItemById(examId),
-      this.gradesRepository.getAllStudentsWithResults(gradeId, examId, streamId),
-    ]);
-
+    const exam = await this.getListItemById(examId);
     if (!exam) throw new examNotFoundError();
+
+    const grade = await this.gradesRepository.getAllStudentsWithResults(exam.gradeLevel.id, examId, exam.stream?.id);
     if (!grade) throw new gradeNotFoundError();
 
     const ignoredRankingSubjectIds = new Set(

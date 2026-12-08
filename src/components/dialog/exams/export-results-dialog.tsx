@@ -344,6 +344,7 @@ export default function ExportResultsDialog({
       fileName: [
         exam.name,
         exam.gradeLevel.name,
+        ...(exam.gradeLevel.useStreams ? [exam.stream?.name] : []),
         ...(activeTab === "byClass" && selectedClass ? [selectedClass.name] : []),
         ...(activeTab === "bySubject" && selectedClassId !== "all" && selectedClass ? [selectedClass.name] : []),
         ...(activeTab === "bySubject" && selectedSubject ? [selectedSubject.name] : []),

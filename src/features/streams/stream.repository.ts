@@ -33,6 +33,7 @@ export class StreamRepository {
       where: { id },
       select: {
         classes: { select: { id: true } },
+        exams: { select: { id: true } },
       },
     });
   }

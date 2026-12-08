@@ -51,7 +51,7 @@ export default async function ExamsDetails() {
     }
   }
 
-  if (!grade || (grade.useStreams && !stream)) {
+  if (!grade) {
     return (
       <EmptyState
         icon={GraduationCapIcon}

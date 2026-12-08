@@ -12,13 +12,18 @@ import {
   classSubjectInUseError,
   classSubjectNotFoundError,
   gradeIdRequiredError,
+  streamIdRequiredError,
   subjectIdRequiredError,
 } from "./class.errors";
 import { invalidDataProvidedError, recordInUseError } from "@/lib/orpc/errors";
 import z from "zod";
+import { GradesRepository } from "../grades/grades.repository";
 
 export class ClassService {
-  constructor(private repository: ClassRepository) {}
+  constructor(
+    private repository: ClassRepository,
+    private gradesRepository: GradesRepository,
+  ) {}
 
   async getById(id: string): Promise<IClass> {
     if (!id) throw new classIdRequiredError();
@@ -99,6 +104,11 @@ export class ClassService {
     const parsedRes = classDetailsSchema.safeParse(data);
     if (!parsedRes.success) {
       throw new invalidDataProvidedError();
+    }
+
+    const useStream = await this.gradesRepository.useStreams(gradeId);
+    if (useStream && !data.streamId) {
+      throw new streamIdRequiredError();
     }
 
     try {

@@ -2,7 +2,7 @@
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/shadcn/select";
 import { useQueryStates } from "nuqs";
-import { Loader2Icon } from "lucide-react";
+import { Loader2Icon, XIcon } from "lucide-react";
 import { rpcTanStack } from "@/lib/orpc/client";
 import { idParsers } from "@/lib/nuqs/id";
 import { useQuery } from "@tanstack/react-query";
@@ -31,6 +31,16 @@ export default function StreamSelector() {
           description="An error occured while fetching the streams. Please try reloading the page."
         />
       </div>
+    );
+  }
+
+  if (streamOptions.length === 0) {
+    return (
+      <Select value="">
+        <SelectTrigger className="cursor-not-allowed w-full" icon={{ icon: XIcon }}>
+          <SelectValue placeholder="No Streams added yet..." />
+        </SelectTrigger>
+      </Select>
     );
   }
 

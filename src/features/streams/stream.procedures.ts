@@ -16,7 +16,7 @@ const streamProcedure = protectedProcedure.errors({
 
 export const streamProcedures = {
   getList: streamProcedure
-    .use(roleGuard.adaptInput(() => ["admin", "mod"]))
+    .use(roleGuard.adaptInput(() => ["all"]))
     .input(z.object({ search: z.string().nullable() }))
     .handler(({ input }) => {
       return streamService.getList({ search: input.search });
@@ -29,7 +29,7 @@ export const streamProcedures = {
       return streamService.getListItemById(input.streamId);
     }),
 
-  getAsOptions: streamProcedure.use(roleGuard.adaptInput(() => ["admin", "mod"])).handler(async () => {
+  getAsOptions: streamProcedure.use(roleGuard.adaptInput(() => ["all"])).handler(async () => {
     return await streamService.getAsOptions();
   }),
 

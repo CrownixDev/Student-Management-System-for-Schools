@@ -6,6 +6,7 @@ import {
   classSubjectInUseError,
   classSubjectNotFoundError,
   gradeIdRequiredError,
+  streamIdRequiredError,
   subjectIdRequiredError,
 } from "./class.errors";
 import { invalidDataProvidedError, recordInUseError } from "@/lib/orpc/errors";
@@ -24,6 +25,7 @@ const classProcedure = protectedProcedure.errors({
   [subjectIdRequiredError.code]: subjectIdRequiredError,
   [invalidDataProvidedError.code]: invalidDataProvidedError,
   [recordInUseError.code]: recordInUseError,
+  [streamIdRequiredError.code]: streamIdRequiredError,
 });
 
 export const classProcedures = {

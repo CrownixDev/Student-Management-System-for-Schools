@@ -95,8 +95,7 @@ export class SubjectService {
     const subject = await this.repository.getRelations(subjectId);
     if (!subject) throw new subjectNotFoundError();
 
-    const hasRelations =
-      subject.classSubjects.length > 0 || subject.examSubjects.length > 0 || subject.userSubjects.length > 0;
+    const hasRelations = subject.classSubjects.length > 0 || subject.examSubjects.length > 0;
 
     if (hasRelations) {
       throw new recordInUseError();

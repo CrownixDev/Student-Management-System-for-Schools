@@ -50,7 +50,6 @@ export class SubjectRepository {
       select: {
         classSubjects: { select: { id: true } },
         examSubjects: { select: { id: true } },
-        userSubjects: { select: { id: true } },
       },
     });
   }

@@ -45,10 +45,10 @@ export default function GradeSidebarItem({ grade }: { grade: IGradeListItem }) {
   }
 
   return (
-    <Collapsible>
+    <Collapsible open={isOpen} onOpenChange={setIsOpen}>
       <CollapsibleTrigger
         render={
-          <SidebarListItem onClick={() => setIsOpen((prev) => !prev)}>
+          <SidebarListItem>
             <SidebarListItemContent>
               <SidebarListItemTitle>
                 <div className="flex w-full justify-between">

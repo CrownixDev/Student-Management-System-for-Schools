@@ -22,6 +22,7 @@ export const examListSelect = {
     select: {
       id: true,
       name: true,
+      useStreams: true,
       academicYear: { select: { id: true, name: true } },
     },
   },

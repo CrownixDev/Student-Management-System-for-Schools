@@ -5,34 +5,83 @@ import {
   SidebarHeader,
   SidebarMenu,
 } from "@/components/shadcn/sidebar";
-import { ArrowLeftIcon, GraduationCapIcon } from "lucide-react";
+import { ArrowLeftIcon, NotebookPenIcon, WaypointsIcon } from "lucide-react";
 import { TypographyH2, TypographyP } from "@/components/ui/typography";
-import { Button, buttonVariants } from "@/components/shadcn/button";
-import { IClassListItem } from "@/features/class";
+import { buttonVariants } from "@/components/shadcn/button";
 import { IGradeListItem } from "@/features/grades";
 import { IAcademicYear } from "@/features/academic-years";
-import { IExamListItem } from "@/features/exams";
 import { Separator } from "@/components/shadcn/separator";
+import { rpcClient } from "@/lib/orpc/client";
+import { Suspense } from "react";
+import { idCache } from "@/lib/nuqs/id";
+import { IClass } from "@/features/class";
 import SidebarExamButton from "./sidebar-exam-button";
 import EmptyState from "@/components/ui/empty-state";
 import Link from "next/link";
+
+async function ExamList({ gradeId, streamId }: { gradeId: string; streamId?: string }): Promise<React.ReactNode> {
+  const examList = await rpcClient.exam.getList({ gradeId, streamId });
+
+  if (examList.length === 0) {
+    return (
+      <EmptyState
+        icon={NotebookPenIcon}
+        title="No exams found"
+        description="You don't have any exams for this grade. Start by adding a new exam."
+        noBorder
+      />
+    );
+  }
+
+  return (
+    examList.length > 0 && (
+      <SidebarMenu>
+        {examList.map((examItem) => (
+          <SidebarExamButton key={examItem.id} examItem={examItem} />
+        ))}
+      </SidebarMenu>
+    )
+  );
+}
 
 export default function SidebarExamContent({
   year,
   gradeItem,
   classItem,
-  examList,
 }: {
   year: IAcademicYear;
-  classItem?: IClassListItem;
+  classItem?: IClass;
   gradeItem: IGradeListItem;
-  examList: IExamListItem[];
 }) {
+  const streamId = idCache.get("streamId");
+
+  function renderExamList(): React.ReactNode {
+    if (gradeItem?.useStreams && !streamId) {
+      return (
+        <EmptyState
+          icon={WaypointsIcon}
+          title="Select a stream"
+          description="Please select a stream to view the classes"
+          noBorder
+        />
+      );
+    }
+
+    return (
+      <Suspense
+        key={gradeItem.id + streamId}
+        fallback={<p className="w-full text-center shimmer text-muted-foreground">Loading...</p>}
+      >
+        <ExamList gradeId={gradeItem.id} streamId={streamId || undefined} />
+      </Suspense>
+    );
+  }
+
   return (
     <>
       <SidebarHeader>
         <Link
-          href={`/exams?yearId=${year.id}&gradeId=${gradeItem.id}`}
+          href={`/exams?yearId=${year.id}&gradeId=${gradeItem.id}${streamId ? "&streamId=" + streamId : ""}`}
           className={buttonVariants({ variant: "link", className: "w-fit hover:no-underline!" })}
         >
           <ArrowLeftIcon />
@@ -47,34 +96,7 @@ export default function SidebarExamContent({
       <SidebarContent>
         <SidebarGroup className="flex-1">
           <TypographyP>All Exams</TypographyP>
-          {examList.length > 0 && (
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {examList.map((examItem) => (
-                  <SidebarExamButton key={examItem.id} examItem={examItem} />
-                ))}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          )}
-
-          {examList.length === 0 && (
-            <SidebarGroupContent>
-              <EmptyState
-                icon={GraduationCapIcon}
-                title="No exams found"
-                description="You don't have any exams for this grade. Start by adding a new exam."
-                action={
-                  <Link href={"/setup/exams"}>
-                    <Button className={"w-full"} variant={"outline"}>
-                      <ArrowLeftIcon className="size-4" />
-                      Take me to add a new exam
-                    </Button>
-                  </Link>
-                }
-                noBorder
-              />
-            </SidebarGroupContent>
-          )}
+          <SidebarGroupContent>{renderExamList()}</SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
     </>

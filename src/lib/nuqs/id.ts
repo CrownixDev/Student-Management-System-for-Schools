@@ -9,6 +9,7 @@ export const idParsers = {
   examId: parseAsString.withOptions({ shallow: false }),
   teacherId: parseAsString.withOptions({ shallow: false }),
   subjectId: parseAsString.withOptions({ shallow: false }),
+  streamId: parseAsString.withOptions({ shallow: false }),
 };
 
 export const idCache = createSearchParamsCache(idParsers);

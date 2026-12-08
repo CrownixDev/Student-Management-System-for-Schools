@@ -15,7 +15,7 @@ export class EnrollmentRepository {
       include: {
         enrollmentSubjects: { include: { classSubject: { include: { subject: true } }, medium: true } },
         marks: { include: { examSubject: { include: { subject: true } } } },
-        class: { include: { gradeLevel: { select: { academicYearId: true } } } },
+        class: { include: { gradeLevel: { select: { academicYearId: true } }, stream: { select: { id: true } } } },
       },
     });
   }

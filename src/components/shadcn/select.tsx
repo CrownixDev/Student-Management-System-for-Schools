@@ -3,7 +3,7 @@
 import * as React from "react"
 import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { cn } from "cn"
-import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react"
+import { ChevronDownIcon, CheckIcon, ChevronUpIcon, LucideIcon } from "lucide-react"
 
 const Select = SelectPrimitive.Root
 
@@ -31,9 +31,11 @@ function SelectTrigger({
   className,
   size = "default",
   children,
+  icon:Icon={icon : ChevronDownIcon},
   ...props
 }: SelectPrimitive.Trigger.Props & {
-  size?: "sm" | "default"
+  size?: "sm" | "default",
+  icon?:{icon:LucideIcon, className?:string}
 }) {
   return (
     <SelectPrimitive.Trigger
@@ -48,7 +50,7 @@ function SelectTrigger({
       {children}
       <SelectPrimitive.Icon
         render={
-          <ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground" />
+          <Icon.icon className={`pointer-events-none size-4 text-muted-foreground ${Icon.className}`} />
         }
       />
     </SelectPrimitive.Trigger>

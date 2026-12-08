@@ -34,6 +34,7 @@ import {
   gradeNotFoundError,
   marksShouldBeFromCurrentYearsError,
   usernameRequiredError,
+  streamIdRequiredError,
 } from "./exams.errors";
 import { activeYearNotFoundError } from "../academic-years/year.errors";
 import { forbiddenError, invalidDataProvidedError, recordInUseError } from "@/lib/orpc/errors";
@@ -54,9 +55,21 @@ export class ExamService {
     private yearRepository: AcademicYearsRepository,
   ) {}
 
-  async getList(gradeId: string): Promise<IExamListItem[]> {
+  async getList({ gradeId, streamId }: { gradeId: string; streamId?: string }): Promise<IExamListItem[]> {
     if (!gradeId) throw new gradeIdRequiredError();
-    return await this.repository.getList(gradeId);
+
+    const grade = await this.gradesRepository.getListItemById(gradeId);
+    if (!grade) throw new gradeNotFoundError();
+
+    if (grade.useStreams && !streamId) {
+      throw new streamIdRequiredError();
+    }
+
+    if (grade.useStreams) {
+      return await this.repository.getList(gradeId, streamId);
+    } else {
+      return await this.repository.getList(gradeId);
+    }
   }
 
   async getListItemById(examId: string): Promise<IExamListItem> {
@@ -79,7 +92,7 @@ export class ExamService {
       throw new enrollmentNotFoundError();
     }
 
-    const exams = await this.repository.getList(enrollment.class.gradeLevelId);
+    const exams = await this.repository.getList(enrollment.class.gradeLevelId, enrollment.class.stream?.id);
 
     const marksByExamAndSubject = new Map(
       enrollment.marks.map((mark) => [`${mark.examSubject.examId}:${mark.examSubject.subjectId}`, mark]),
@@ -88,6 +101,7 @@ export class ExamService {
     return exams.map((exam) => ({
       id: exam.id,
       name: exam.name,
+      stream: exam.stream,
       subjects: enrollment.enrollmentSubjects.map(({ classSubject, medium }) => {
         const { subject } = classSubject;
         const mark = marksByExamAndSubject.get(`${exam.id}:${subject.id}`);
@@ -107,15 +121,13 @@ export class ExamService {
     }));
   }
 
-  async getTopResults(gradeId: string, examId: string): Promise<IExamTopResults> {
-    if (!gradeId) throw new gradeIdRequiredError();
+  async getTopResults(examId: string): Promise<IExamTopResults> {
     if (!examId) throw new examIdRequiredError();
 
-    const [exam, grade] = await Promise.all([
-      this.getListItemById(examId),
-      this.gradesRepository.getAllStudentsWithResults(gradeId, examId),
-    ]);
+    const exam = await this.getListItemById(examId);
     if (!exam) throw new examNotFoundError();
+
+    const grade = await this.gradesRepository.getAllStudentsWithResults(exam.gradeLevel.id, examId, exam.stream?.id);
     if (!grade) throw new gradeNotFoundError();
 
     const ignoredRankingSubjectIds = new Set(
@@ -381,16 +393,37 @@ export class ExamService {
     });
   }
 
-  async create(gradeId: string, data: z.infer<typeof examSchema>) {
+  async create({ gradeId, streamId, data }: { gradeId: string; streamId?: string; data: z.infer<typeof examSchema> }) {
     const parsedData = examSchema.safeParse(data);
     if (!parsedData.success) {
       throw new invalidDataProvidedError();
+    }
+
+    const grade = await this.gradesRepository.getListItemById(gradeId);
+    if (!grade) throw new gradeNotFoundError();
+
+    if (grade.useStreams && !streamId) {
+      throw new streamIdRequiredError();
+    }
+
+    // Check if name is already exists
+    let isExists: number;
+
+    if (grade.useStreams) {
+      isExists = await this.repository.getCount({ gradeLevelId: grade.id, name: parsedData.data.name, streamId });
+    } else {
+      isExists = await this.repository.getCount({ gradeLevelId: grade.id, name: parsedData.data.name });
+    }
+
+    if (isExists > 0) {
+      throw new examNameExistsError();
     }
 
     try {
       await this.repository.create({
         name: parsedData.data.name,
         gradeLevel: { connect: { id: gradeId } },
+        stream: streamId ? { connect: { id: streamId } } : undefined,
         examSubjects: {
           createMany: {
             data: parsedData.data.examSubjects.map((esub) => ({
@@ -418,6 +451,36 @@ export class ExamService {
     const parsedData = examSchema.safeParse(data);
     if (!parsedData.success) {
       throw new invalidDataProvidedError();
+    }
+
+    const grade = await this.gradesRepository.getListItemByExamId(examId);
+    if (!grade) throw new gradeNotFoundError();
+
+    const exam = await this.repository.getListItemById(examId);
+    if (!exam) throw new examNotFoundError();
+
+    if (grade.useStreams && !exam.stream?.id) {
+      throw new streamIdRequiredError();
+    }
+
+    let isExists: number;
+    if (grade.useStreams) {
+      isExists = await this.repository.getCount({
+        id: { not: examId },
+        gradeLevelId: grade.id,
+        streamId: exam.stream?.id,
+        name: parsedData.data.name,
+      });
+    } else {
+      isExists = await this.repository.getCount({
+        id: { not: examId },
+        gradeLevelId: grade.id,
+        name: parsedData.data.name,
+      });
+    }
+
+    if (isExists > 0) {
+      throw new examNameExistsError();
     }
 
     try {

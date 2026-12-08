@@ -14,15 +14,18 @@ import { rpcClient } from "@/lib/orpc/client";
 import ClassSidebarItem from "./class-sidebar-item";
 import EmptyState from "@/components/ui/empty-state";
 import ClassSidebarHeader from "./class-sidebar-header";
+import { IStreamListItem } from "@/features/streams";
 
 export default async function ClassSidebar() {
   const search = filterCache.get("search");
   let activeYear: IAcademicYear | null = null;
   let grades: IGradeWithClassesItem[] | null = null;
+  let streams: IStreamListItem[] | null = null;
 
   try {
     activeYear = await rpcClient.academicYear.getActiveYear();
     grades = await rpcClient.grade.getListWithClasses({ yearId: activeYear.id });
+    streams = await rpcClient.stream.getList({ search: null });
   } catch {
     redirect("/setup");
   }
@@ -37,7 +40,7 @@ export default async function ClassSidebar() {
         </PageSidebarHearder>
         <PageSidebarContent>
           {grades.map((grade) => {
-            return <ClassSidebarItem key={grade.id} grade={grade} />;
+            return <ClassSidebarItem key={grade.id} grade={grade} streams={streams} />;
           })}
           {grades.length === 0 && (
             <EmptyState

@@ -6,6 +6,11 @@ import { getCleanSearch, IQueryParams } from "@/lib/filter";
 import { GradeLevelCreateInput, GradeLevelUpdateInput, GradeLevelWhereInput } from "@/generated/prisma/models";
 
 export class GradesRepository {
+  async useStreams(gradeId: string): Promise<boolean> {
+    const grade = await prisma.gradeLevel.findUnique({ where: { id: gradeId } });
+    return Boolean(grade?.useStreams);
+  }
+
   async getListByYear({ search, yearId }: Pick<IQueryParams, "search"> & { yearId: string }) {
     const cleanSearch = getCleanSearch(search);
 
@@ -33,13 +38,22 @@ export class GradesRepository {
     });
   }
 
-  async getAllStudentsWithResults(gradeId: string, examId: string) {
+  async getListItemByExamId(examId: string) {
+    return await prisma.gradeLevel.findFirst({
+      where: { exams: { some: { id: examId } } },
+      select: gradeListSelect,
+    });
+  }
+
+  async getAllStudentsWithResults(gradeId: string, examId: string, streamId?: string) {
     return await prisma.gradeLevel.findUnique({
       where: { id: gradeId },
       select: {
         id: true,
         name: true,
+        useStreams: true,
         classes: {
+          where: { streamId },
           select: {
             id: true,
             name: true,

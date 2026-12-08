@@ -14,17 +14,23 @@ import ExamResultsClass from "./exam-results/exam-results-class";
 import LoadingIndicator from "@/components/ui/loading-indicator";
 import EmptyState from "@/components/ui/empty-state";
 import ExportResultsBtn from "./buttons/export-results-btn";
+import ErrorState from "@/components/ui/error-state";
+import { isDefinedError } from "@orpc/client";
 
 async function ResultsContent({ exam }: { exam: IExamListItem }) {
   let results: IExamTopResults | null = null;
   let classesWithSubjects: IClassListWithSubjectsItem[] | null = null;
 
   try {
-    results = await rpcClient.exam.getTopResults({ gradeId: exam.gradeLevel.id, examId: exam.id });
+    results = await rpcClient.exam.getTopResults({ examId: exam.id });
     classesWithSubjects = await rpcClient.class.getListWithSubjects({ gradeId: exam.gradeLevel.id });
-  } catch {
+  } catch (error) {
     return (
-      <EmptyState icon={ClipboardListIcon} title="No results available" description={"Could not get exam results"} />
+      <ErrorState
+        type="normal"
+        title={isDefinedError(error) ? (error as unknown as Error).message : "Error occurred"}
+        description="An error occurred while fetching exam results."
+      />
     );
   }
 

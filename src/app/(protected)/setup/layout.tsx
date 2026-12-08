@@ -27,6 +27,7 @@ import {
   SettingsIcon,
   TriangleAlertIcon,
   UsersIcon,
+  WaypointsIcon,
 } from "lucide-react";
 import { TypographyH1 } from "@/components/ui/typography";
 import { redirect, usePathname } from "next/navigation";
@@ -110,6 +111,7 @@ export default function SetupLayout({ children }: LayoutProps<"/setup">) {
     { name: "Batch", icon: LinkIcon, link: "/setup/batch" },
     { name: "Subjects", icon: LibraryBigIcon, link: "/setup/subjects" },
     { name: "Teachers", icon: UsersIcon, link: "/setup/teachers" },
+    { name: "Streams", icon: WaypointsIcon, link: "/setup/streams" },
     { name: "Medium", icon: Languages, link: "/setup/medium" },
   ] as {
     name: string;
@@ -120,8 +122,8 @@ export default function SetupLayout({ children }: LayoutProps<"/setup">) {
   }[];
 
   if (allowList?.role === "admin") {
-    sidebarItems.splice(8, 0, { name: "Users", icon: KeyRoundIcon, link: "/setup/users" });
-    sidebarItems.splice(9, 0, { name: "Settings", icon: SettingsIcon, link: "/setup/settings" });
+    sidebarItems.splice(sidebarItems.length + 1, 0, { name: "Users", icon: KeyRoundIcon, link: "/setup/users" });
+    sidebarItems.splice(sidebarItems.length + 2, 0, { name: "Settings", icon: SettingsIcon, link: "/setup/settings" });
   }
 
   return (

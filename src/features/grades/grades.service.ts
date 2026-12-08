@@ -24,6 +24,7 @@ export class GradesService {
       .map((grade) => ({
         id: grade.id,
         name: grade.name,
+        useStreams: grade.useStreams,
         classCount: grade.classes.length,
       }))
       .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
@@ -45,11 +46,13 @@ export class GradesService {
       .map((grade) => ({
         id: grade.id,
         name: grade.name,
+        useStreams: grade.useStreams,
         academicYear: grade.academicYear,
         batch: grade.batch,
         classes: grade.classes.map((classItem) => ({
           id: classItem.id,
           name: classItem.name,
+          stream: classItem.stream,
           studentCount: classItem.enrollments.length,
         })),
       }))
@@ -66,6 +69,7 @@ export class GradesService {
       await this.repository.create({
         academicYear: { connect: { id: yearId } },
         name: parsedRes.data.name,
+        useStreams: parsedRes.data.useStreams,
       });
     } catch (error) {
       if (error instanceof PrismaClientKnownRequestError) {

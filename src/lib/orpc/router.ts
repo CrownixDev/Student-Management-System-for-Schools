@@ -6,6 +6,7 @@ import { enrollmentProcedures } from "@/features/enrollment/enrollment.procedure
 import { examProcedures } from "@/features/exams/exams.procedures";
 import { gradeProcedures } from "@/features/grades/grades.procedures";
 import { mediumProcedures } from "@/features/medium/medium.procedures";
+import { streamProcedures } from "@/features/streams/stream.procedures";
 import { studentProcedures } from "@/features/students/student.procedures";
 import { subjectProcedures } from "@/features/subjects/subject.procedures";
 import { teacherProcedures } from "@/features/teachers/teachers.procedures";
@@ -24,6 +25,7 @@ export const router = {
   grade: gradeProcedures,
   class: classProcedures,
   enrollment: enrollmentProcedures,
+  stream: streamProcedures,
 };
 
 export type AppRouter = typeof router;

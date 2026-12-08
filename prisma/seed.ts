@@ -241,11 +241,18 @@ async function seed() {
   logStageStart("exams", exams.length);
   for (const exam of exams) {
     const gradeLevelId = getId(gradeIds, exam.gradeLevelRef, "grade");
-    const saved = await prisma.exam.upsert({
-      where: { gradeLevelId_name: { gradeLevelId, name: exam.name } },
-      create: { id: exam.id, name: exam.name, gradeLevelId },
-      update: {},
+    const existing = await prisma.exam.findFirst({
+      where: {
+        OR: [{ id: exam.id }, { gradeLevelId, name: exam.name, streamId: null }],
+      },
+      select: { id: true },
     });
+    const saved =
+      existing ??
+      (await prisma.exam.create({
+        data: { id: exam.id, name: exam.name, gradeLevelId },
+        select: { id: true },
+      }));
     examIds.set(exam.id, saved.id);
   }
   logStageComplete("exams", exams.length);

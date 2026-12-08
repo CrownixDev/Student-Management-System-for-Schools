@@ -84,13 +84,25 @@ model Batch {
   updatedAt DateTime @updatedAt
 }
 
+model Stream {
+  id   String @id @default(uuid())
+  name String // "Technology"
+
+  classes Class[]
+  exams   Exam[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
 // School Grade
 model GradeLevel {
   id             String  @id @default(uuid())
   academicYearId String
   batchId        String?
 
-  name String // "Grade 12"
+  name       String // "Grade 12"
+  useStreams Boolean @default(false)
 
   classes      Class[]
   exams        Exam[]
@@ -147,13 +159,15 @@ model Teacher {
 }
 
 model Class {
-  id           String @id @default(uuid())
+  id           String  @id @default(uuid())
   gradeLevelId String
+  streamId     String?
 
   name      String // "12 T2"
   teacherId String?
 
   gradeLevel GradeLevel @relation(fields: [gradeLevelId], references: [id])
+  stream     Stream?    @relation(fields: [streamId], references: [id])
   teacher    Teacher?   @relation(fields: [teacherId], references: [id])
 
   classSubjects ClassSubject[]
@@ -264,18 +278,20 @@ model EnrollmentSubject {
 // EXAMS & MARKS
 
 model Exam {
-  id           String @id @default(uuid())
+  id           String  @id @default(uuid())
   gradeLevelId String
+  streamId     String?
 
   name String // "1st Term Test"
 
   gradeLevel   GradeLevel    @relation(fields: [gradeLevelId], references: [id])
+  stream       Stream?       @relation(fields: [streamId], references: [id])
   examSubjects ExamSubject[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@unique([gradeLevelId, name])
+  @@unique([gradeLevelId, name, streamId])
 }
 
 model ExamSubject {

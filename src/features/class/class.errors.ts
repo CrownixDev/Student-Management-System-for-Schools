@@ -27,3 +27,7 @@ export const classSubjectNotFoundError = error("CLASS_SUBJECTS_NOT_FOUND", {
 export const classSubjectInUseError = error("SUBJECT_IN_USE", {
   message: "This Class Subject is currently in use",
 });
+
+export const streamIdRequiredError = error("STREAM_ID_REQUIRED", {
+  message: "Stream ID required",
+});

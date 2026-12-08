@@ -12,13 +12,18 @@ import {
   classSubjectInUseError,
   classSubjectNotFoundError,
   gradeIdRequiredError,
+  streamIdRequiredError,
   subjectIdRequiredError,
 } from "./class.errors";
 import { invalidDataProvidedError, recordInUseError } from "@/lib/orpc/errors";
 import z from "zod";
+import { GradesRepository } from "../grades/grades.repository";
 
 export class ClassService {
-  constructor(private repository: ClassRepository) {}
+  constructor(
+    private repository: ClassRepository,
+    private gradesRepository: GradesRepository,
+  ) {}
 
   async getById(id: string): Promise<IClass> {
     if (!id) throw new classIdRequiredError();
@@ -31,6 +36,7 @@ export class ClassService {
       name: classData.name,
       teacher: classData.teacher,
       gradeLevel: classData.gradeLevel,
+      stream: classData.stream,
       enrollments: classData.enrollments,
       subjects: classData.classSubjects.map((sub) => ({
         id: sub.subject.id,
@@ -61,12 +67,13 @@ export class ClassService {
     }));
   }
 
-  async getList(gradeId: string): Promise<IClassList> {
+  async getList(gradeId: string, streamId?: string): Promise<IClassList> {
     if (!gradeId) throw new gradeIdRequiredError();
-    const classList = await this.repository.getList(gradeId);
+    const classList = await this.repository.getList(gradeId, streamId);
     return classList.map((classItem) => ({
       id: classItem.id,
       name: classItem.name,
+      stream: classItem.stream,
       studentCount: classItem.enrollments.length,
     }));
   }
@@ -78,6 +85,7 @@ export class ClassService {
       id: classItem.id,
       name: classItem.name,
       studentCount: classItem.enrollments.length,
+      stream: classItem.stream,
       subjects: classItem.classSubjects.map((csub) => ({
         id: csub.subject.id,
         name: csub.subject.name,
@@ -98,10 +106,16 @@ export class ClassService {
       throw new invalidDataProvidedError();
     }
 
+    const useStream = await this.gradesRepository.useStreams(gradeId);
+    if (useStream && !data.streamId) {
+      throw new streamIdRequiredError();
+    }
+
     try {
       await this.repository.create({
         name: parsedRes.data.name,
         gradeLevel: { connect: { id: gradeId } },
+        stream: parsedRes.data.streamId ? { connect: { id: parsedRes.data.streamId } } : undefined,
         teacher: parsedRes.data.teacherId ? { connect: { id: parsedRes.data.teacherId } } : undefined,
       });
     } catch (error) {
@@ -126,6 +140,7 @@ export class ClassService {
       await this.repository.update(classId, {
         name: parsedRes.data.name,
         teacher: parsedRes.data.teacherId ? { connect: { id: parsedRes.data.teacherId } } : { disconnect: {} },
+        stream: parsedRes.data.streamId ? { connect: { id: parsedRes.data.streamId } } : undefined,
       });
     } catch (error) {
       if (error instanceof PrismaClientKnownRequestError) {
@@ -154,7 +169,6 @@ export class ClassService {
 
     try {
       await prisma.$transaction(async (tx) => {
-        await tx.userClass.deleteMany({ where: { classId } });
         await tx.classSubject.deleteMany({ where: { classId } });
         await tx.class.delete({ where: { id: classId } });
       });

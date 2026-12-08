@@ -16,8 +16,9 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { rpcTanStack } from "@/lib/orpc/client";
 import { revalidateCache } from "@/lib/actions";
 import { isDefinedError } from "@orpc/client";
-import TeacherPickerDialog from "@/components/dialog/teacher-picker-dialog";
+import { IStreamListItem } from "@/features/streams";
 import DeleteConfirmationDialog from "../delete-confirmation-dialog";
+import TeacherPickerDialog from "@/components/dialog/teacher-picker-dialog";
 import z from "zod";
 
 export default function ClassDetailsDialog({
@@ -25,11 +26,13 @@ export default function ClassDetailsDialog({
   onOpenChange,
   data,
   grade,
+  stream,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   data?: IClass;
   grade: IClass["gradeLevel"];
+  stream?: IStreamListItem;
 }) {
   const router = useRouter();
 
@@ -88,12 +91,23 @@ export default function ClassDetailsDialog({
     if (isEditing && data && data.id) {
       await updateMutation.mutateAsync({
         id: data.id,
-        data: { ...formData, teacherId: formData.teacher?.id ?? null },
+        data: {
+          name: formData.name,
+          teacherId: formData.teacher?.id ?? null,
+        },
       });
     } else {
+      if (grade.useStreams && !stream) {
+        toast.error("Stream required");
+        return;
+      }
       await createMutation.mutateAsync({
         gradeId: grade.id,
-        data: { ...formData, teacherId: formData.teacher?.id ?? null },
+        data: {
+          name: formData.name,
+          teacherId: formData.teacher?.id ?? null,
+          streamId: stream?.id,
+        },
       });
     }
   }
@@ -122,7 +136,9 @@ export default function ClassDetailsDialog({
       <Dialog open={open} onOpenChange={isSubmitting ? undefined : onOpenChange}>
         <DialogContent className="max-h-[92dvh] overflow-y-auto min-w-md">
           <DialogHeader>
-            <DialogTitle>{data ? `Edit class: ${data.name}` : "Create class"}</DialogTitle>
+            <DialogTitle>
+              {data ? `Edit class: ${data.name}` : stream ? `Create class in ${stream.name}` : "Create class"}
+            </DialogTitle>
           </DialogHeader>
 
           <form id="class-form" onSubmit={form.handleSubmit(handleSubmit)}>

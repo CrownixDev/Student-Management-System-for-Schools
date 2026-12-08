@@ -62,6 +62,12 @@ export default async function ClassDetails() {
                 <TableCell className="font-medium">Grade</TableCell>
                 <TableCell>{classData.gradeLevel.name}</TableCell>
               </TableRow>
+              {classData.stream?.name && (
+                <TableRow>
+                  <TableCell className="font-medium">Stream</TableCell>
+                  <TableCell>{classData.stream.name}</TableCell>
+                </TableRow>
+              )}
               <TableRow>
                 <TableCell className="font-medium">Batch</TableCell>
                 <TableCell>{classData.gradeLevel.batch?.name ?? "-"}</TableCell>

@@ -52,9 +52,9 @@ export class ClassRepository {
     });
   }
 
-  async getList(gradeId: string) {
+  async getList(gradeId: string, streamId?: string) {
     return await prisma.class.findMany({
-      where: { gradeLevelId: gradeId },
+      where: { gradeLevelId: gradeId, streamId },
       select: classListItemSelect,
       orderBy: { createdAt: "asc" },
     });

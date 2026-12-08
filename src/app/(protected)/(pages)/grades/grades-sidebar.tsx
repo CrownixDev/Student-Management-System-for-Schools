@@ -75,34 +75,36 @@ export default function GradesSidebar({
           </SidebarGroup>
         )}
 
-        {batch &&
-          batch.academicYears.length > 0 &&
-          batch.academicYears.map((year) => (
-            <SidebarGroup key={year.id}>
-              <TypographyP>All Grades</TypographyP>
-              <SidebarGroupLabel>{year.name}</SidebarGroupLabel>
-              <SidebarGroupContent>
-                {year.grades.map((grade) => (
-                  <SidebarMenu key={grade.id}>
-                    <SidebarMenuItem>
-                      <SidebarMenuButton
-                        isActive={false}
-                        render={<Link href={`/grades/${grade.id}?yearId=${year.id}&batchId=${batch.id}`} />}
-                      >
-                        <GraduationCapIcon aria-hidden="true" />
-                        <span>{grade.name}</span>
-                        {true && (
-                          <Badge variant="outline" className="ml-auto h-5 px-1.5 text-[11px]">
-                            {grade.classCount}
-                          </Badge>
-                        )}
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  </SidebarMenu>
-                ))}
-              </SidebarGroupContent>
-            </SidebarGroup>
-          ))}
+        {batch && batch.academicYears.length > 0 && (
+          <SidebarGroup>
+            <TypographyP>All Grades</TypographyP>
+            {batch.academicYears.map((year) => (
+              <div key={year.id}>
+                <SidebarGroupLabel>{year.name}</SidebarGroupLabel>
+                <SidebarGroupContent>
+                  {year.grades.map((grade) => (
+                    <SidebarMenu key={grade.id}>
+                      <SidebarMenuItem>
+                        <SidebarMenuButton
+                          isActive={false}
+                          render={<Link href={`/grades/${grade.id}?yearId=${year.id}&batchId=${batch.id}`} />}
+                        >
+                          <GraduationCapIcon aria-hidden="true" />
+                          <span>{grade.name}</span>
+                          {true && (
+                            <Badge variant="outline" className="ml-auto h-5 px-1.5 text-[11px]">
+                              {grade.classCount}
+                            </Badge>
+                          )}
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    </SidebarMenu>
+                  ))}
+                </SidebarGroupContent>
+              </div>
+            ))}
+          </SidebarGroup>
+        )}
 
         {batch && batch.academicYears.length === 0 && (
           <SidebarGroup>

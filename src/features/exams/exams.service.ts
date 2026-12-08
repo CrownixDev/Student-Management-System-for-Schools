@@ -121,14 +121,20 @@ export class ExamService {
     }));
   }
 
-  async getTopResults(gradeId: string, examId: string): Promise<IExamTopResults> {
+  async getTopResults(gradeId: string, examId: string, streamId?: string): Promise<IExamTopResults> {
     if (!gradeId) throw new gradeIdRequiredError();
     if (!examId) throw new examIdRequiredError();
 
+    const useStreams = await this.gradesRepository.useStreams(gradeId);
+    if (useStreams && !streamId) {
+      throw new streamIdRequiredError();
+    }
+
     const [exam, grade] = await Promise.all([
       this.getListItemById(examId),
-      this.gradesRepository.getAllStudentsWithResults(gradeId, examId),
+      this.gradesRepository.getAllStudentsWithResults(gradeId, examId, streamId),
     ]);
+
     if (!exam) throw new examNotFoundError();
     if (!grade) throw new gradeNotFoundError();
 

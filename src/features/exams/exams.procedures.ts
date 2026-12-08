@@ -74,9 +74,9 @@ export const examProcedures = {
 
   getTopResults: examProcedure
     .use(roleGuard.adaptInput(() => ["all"]))
-    .input(z.object({ gradeId: z.string(), examId: z.string() }))
+    .input(z.object({ gradeId: z.string(), examId: z.string(), streamId: z.string().optional() }))
     .handler(({ input }) => {
-      return examService.getTopResults(input.gradeId, input.examId);
+      return examService.getTopResults(input.gradeId, input.examId, input.streamId);
     }),
 
   getExamDataForClass: examProcedure

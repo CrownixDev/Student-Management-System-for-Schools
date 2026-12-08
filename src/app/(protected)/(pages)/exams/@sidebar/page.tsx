@@ -51,7 +51,14 @@ export default async function page({ searchParams }: PageProps<"/exams">) {
     }
 
     if (showExams) {
-      return <SidebarExamContent year={yearData} gradeItem={selectedGradeItem!} classItem={selectedClassItem!} />;
+      return (
+        <SidebarExamContent
+          year={yearData}
+          gradeItem={selectedGradeItem!}
+          classItem={selectedClassItem!}
+          isViewing={isViewing}
+        />
+      );
     }
 
     return null;

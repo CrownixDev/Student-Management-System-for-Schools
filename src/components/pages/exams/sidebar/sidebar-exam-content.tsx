@@ -48,10 +48,12 @@ export default function SidebarExamContent({
   year,
   gradeItem,
   classItem,
+  isViewing,
 }: {
   year: IAcademicYear;
   classItem?: IClass;
   gradeItem: IGradeListItem;
+  isViewing: boolean;
 }) {
   const streamId = idCache.get("streamId");
 
@@ -85,7 +87,7 @@ export default function SidebarExamContent({
           className={buttonVariants({ variant: "link", className: "w-fit hover:no-underline!" })}
         >
           <ArrowLeftIcon />
-          Change class
+          {isViewing ? "Go to classes" : "Change class"}
         </Link>
         <div className="flex gap-3 items-center">
           <TypographyH2>{classItem ? classItem.name : "View Results"}</TypographyH2>

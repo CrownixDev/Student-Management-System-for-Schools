@@ -59,3 +59,23 @@ export interface IUserAllowList {
     subjectId: string;
   }[];
 }
+
+export interface IUserAssignedClass {
+  id: string;
+  name: string;
+  streamId: string | null;
+  grade: { id: string; name: string };
+  academicYear: { id: string; name: string; isCurrent: boolean };
+}
+
+export interface IUserProfile {
+  id: string;
+  username: string;
+  role: UserRole;
+  teacher: {
+    id: string;
+    fullName: string;
+    phone: string | null;
+  } | null;
+  assignedClasses: IUserAssignedClass[];
+}

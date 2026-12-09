@@ -4,6 +4,7 @@ import EmptyState from "./empty-state";
 import { OctagonAlertIcon } from "lucide-react";
 import { Button } from "@/components/shadcn/button";
 import { cn } from "cn";
+import { APP_BRANDING } from "@/lib/branding";
 
 type Normal = {
   type: "normal";
@@ -28,7 +29,7 @@ function StateComp({ title, description, noBorder }: { title: string; descriptio
       icon={OctagonAlertIcon}
       title={title}
       description={description}
-      description2="If the problem persists, contact support (+94 77 65 65 800)"
+      description2={`If the problem persists, contact support (${APP_BRANDING.supportNumber})`}
       action={
         <Button variant="secondary" onClick={() => window.location.reload()}>
           Reload

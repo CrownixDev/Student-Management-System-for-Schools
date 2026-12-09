@@ -43,7 +43,7 @@ export default async function ClassPage({ params, searchParams }: PageProps<"/gr
   }
 
   return (
-    <div className="flex h-dvh">
+    <div className="flex h-full min-h-0">
       <ClassSidebar classData={classData} />
       <div className="flex-1 overflow-y-auto bg-sidebar/25">
         {!studentId && !studentDetails && (

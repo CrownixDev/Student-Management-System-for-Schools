@@ -114,7 +114,7 @@ async function ResultsContent({ exam }: { exam: IExamListItem }) {
 
 export default function ExamResults({ exam }: { exam: IExamListItem }) {
   return (
-    <div className="flex h-dvh min-h-0 flex-col overflow-hidden p-5">
+    <div className="flex h-full min-h-0 flex-col overflow-hidden p-5">
       <div className="flex shrink-0 items-center justify-between">
         <div className="flex items-center gap-3 p-3">
           <SidebarTrigger />

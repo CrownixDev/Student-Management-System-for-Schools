@@ -30,7 +30,7 @@ export default function GradesSidebar({
   grades?: IGradeListItemForYear[];
 }) {
   return (
-    <Sidebar collapsible="none" className="sticky top-0 h-screen">
+    <Sidebar collapsible="none" className="sticky top-0 h-full">
       <SidebarHeader>
         <TypographyH1>Students</TypographyH1>
         <YearBatchSelectorDialog />

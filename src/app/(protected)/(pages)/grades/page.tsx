@@ -32,7 +32,7 @@ export default async function page({ searchParams }: PageProps<"/grades">) {
   return (
     <>
       <GradesSidebar grades={gradelist} year={yearData} batch={batchData} />
-      <SidebarInset>
+      <SidebarInset className="h-full min-h-0 min-w-0 overflow-hidden">
         <GradesPage />
       </SidebarInset>
     </>

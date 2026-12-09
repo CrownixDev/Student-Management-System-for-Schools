@@ -4,7 +4,7 @@ export default function Layout({ sidebar, children }: { sidebar: React.ReactNode
   return (
     <>
       {sidebar}
-      <SidebarInset>{children}</SidebarInset>
+      <SidebarInset className="h-full min-h-0 min-w-0 overflow-hidden">{children}</SidebarInset>
     </>
   );
 }

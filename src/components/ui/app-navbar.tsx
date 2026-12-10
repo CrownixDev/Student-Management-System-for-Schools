@@ -130,11 +130,12 @@ function NavbarTabs({ user, defaultYearId }: { user: IUserProfile; defaultYearId
     const classItem = user.assignedClasses[0];
     const gradeId = classItem.grade.id;
     const classId = classItem.id;
+    const streamId = classItem.streamId;
 
     navItems.push({
       label: "My Class",
       icon: pathname === `/grades/${gradeId}/classes/${classId}` ? HeartIcon : UsersIcon,
-      href: `/grades/${gradeId}/classes/${classId}?yearId=${effectiveYearId}` as Route,
+      href: `/grades/${gradeId}/classes/${classId}?yearId=${effectiveYearId}${streamId ? "&streamId=" + streamId : ""}` as Route,
       isActive: false,
     });
   }

@@ -32,6 +32,7 @@ async function ClassList({
   gradeId,
   isStream,
   streamId,
+  classId,
 }: {
   yearId: string | null;
   isABatch: boolean;
@@ -39,6 +40,7 @@ async function ClassList({
   gradeId: string;
   isStream: boolean;
   streamId?: string | null;
+  classId?: string;
 }): Promise<React.ReactNode> {
   const classList = await rpcClient.class.getList({ gradeId, streamId: streamId || undefined });
 
@@ -61,6 +63,7 @@ async function ClassList({
             href={`/grades/${gradeId}/classes/${classItem.id}?yearId=${yearId}${isABatch ? "&batchId=" + batchId : ""}${streamId ? "&streamId=" + streamId : ""}`}
           />
         }
+        isActive={classId === classItem.id}
       >
         <span className="truncate">{classItem.name}</span>
         <Badge variant="outline" className="ml-auto h-5 px-1.5 text-[11px]">
@@ -71,9 +74,13 @@ async function ClassList({
   ));
 }
 
-export default async function SidebarContentPage({ params, searchParams }: PageProps<"/grades/[gradeId]">) {
+export default async function SidebarContentPage({
+  params,
+  searchParams,
+}: PageProps<"/grades/[gradeId]"> | PageProps<"/grades/[gradeId]/classes/[classId]">) {
   const { yearId, batchId, streamId } = await idCache.parse(searchParams);
-  const { gradeId } = await params;
+  const awaitedParms: { gradeId: string; classId?: string } = await params;
+  const { gradeId, classId } = awaitedParms;
 
   let yearData: IAcademicYear | null = null;
   let gradeData: IGradeListItem | null = null;
@@ -117,6 +124,7 @@ export default async function SidebarContentPage({ params, searchParams }: PageP
           gradeId={gradeId}
           isStream={Boolean(gradeData?.useStreams)}
           streamId={streamId}
+          classId={classId}
         />
       </Suspense>
     );

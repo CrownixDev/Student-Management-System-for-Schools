@@ -13,7 +13,7 @@ export const APP_BRANDING: AppBrandingConfig = {
   shortName: "Crownix SMS",
   welcomeSubtitle: "Manage student records, class enrollments, and examination results in one place.",
   logoPath: "/crownix_logo.png",
-  backgroundImagePath: "/school.png",
+  backgroundImagePath: "/school.webp",
   footerText: "A Project by CROWNIX",
   supportNumber: "+94 77 65 65 800",
 };

@@ -38,6 +38,7 @@ export class BatchRepository {
           select: {
             id: true,
             name: true,
+            useStreams: true,
             classes: { select: { id: true } },
             academicYear: { select: { id: true, name: true } },
           },

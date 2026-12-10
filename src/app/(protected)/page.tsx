@@ -52,7 +52,7 @@ export default async function HomePage() {
     {
       title: "Students",
       description: "Browse grades and classes, inspect student profiles, and manage subject enrollments.",
-      href: `/grades?yearId=${yearId}` as Route,
+      href: `/students?yearId=${yearId}` as Route,
       icon: GraduationCapIcon,
       iconContainerClassName: "bg-emerald-500/10 text-emerald-700 ring-1 ring-emerald-500/20 dark:text-emerald-400",
       actionLabel: "Open Students",

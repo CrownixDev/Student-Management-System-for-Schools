@@ -7,7 +7,7 @@ import type { IAcademicYear } from "@/features/academic-years";
 
 export const dynamic = "force-dynamic";
 
-export default async function ProtectedLayout({ children }: { children: React.ReactNode }) {
+export default async function ProtectedLayout({ children }: LayoutProps<"/">) {
   await requireAuthRSC({ requiredRoles: ["all"] });
 
   const [profileRes, yearsRes] = await Promise.all([

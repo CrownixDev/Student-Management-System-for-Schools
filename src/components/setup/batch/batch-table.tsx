@@ -40,7 +40,7 @@ export default async function BatchTable({ type }: { type: BatchType }) {
               <TableCell className="text-right">
                 <TooltipLink
                   tooltip="View this batch"
-                  href={`/grades?batchId=${batch.id}`}
+                  href={`/students?batchId=${batch.id}`}
                   className={buttonVariants({ size: "icon-sm", variant: "ghost" })}
                   target="_blank"
                 >

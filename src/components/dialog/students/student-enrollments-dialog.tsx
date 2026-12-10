@@ -72,7 +72,7 @@ function EnrollmentCard({ enrollment, studentId }: { enrollment: IStudentEnrollm
         </Collapsible>
         <div className="flex justify-end">
           <Link
-            href={`/grades/${enrollment.class.gradeLevel.id}/classes/${enrollment.class.id}?yearId=${enrollment.academicYear.id}&studentId=${studentId}`}
+            href={`/students?yearId=${enrollment.academicYear.id}&gradeId=${enrollment.class.gradeLevel.id}&classId=${enrollment.class.id}&studentId=${studentId}`}
             target="_blank"
             className={buttonVariants({ variant: "outline" })}
             type="button"

@@ -112,9 +112,9 @@ function NavbarTabs({ user, defaultYearId }: { user: IUserProfile; defaultYearId
   }[] = [
     {
       label: "Students",
-      href: (hasYear ? `/grades?yearId=${effectiveYearId}` : "/grades") as Route,
+      href: (hasYear ? `/students?yearId=${effectiveYearId}` : "/students") as Route,
       icon: GraduationCapIcon,
-      isActive: pathname.startsWith("/grades"),
+      isActive: pathname.startsWith("/students"),
       disabled: !hasYear,
     },
     {
@@ -134,8 +134,8 @@ function NavbarTabs({ user, defaultYearId }: { user: IUserProfile; defaultYearId
 
     navItems.push({
       label: "My Class",
-      icon: pathname === `/grades/${gradeId}/classes/${classId}` ? HeartIcon : UsersIcon,
-      href: `/grades/${gradeId}/classes/${classId}?yearId=${effectiveYearId}${streamId ? "&streamId=" + streamId : ""}` as Route,
+      icon: false ? HeartIcon : UsersIcon,
+      href: `/students?gradeId=${gradeId}&classId=${classId}&yearId=${effectiveYearId}${streamId ? "&streamId=" + streamId : ""}` as Route,
       isActive: false,
     });
   }

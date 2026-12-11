@@ -5,75 +5,37 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/shadcn/tabs";
 import { StudentSubjectProgressChart } from "@/components/pages/classes/student-subject-progress-chart";
 import { StudentSubjectMarksChart } from "@/components/pages/classes/student-subject-marks-chart";
+import { IExamByEnrollmentId } from "@/features/exams";
+import { ISubjectListItem } from "@/features/subjects";
 import { NotebookPenIcon } from "lucide-react";
 import { TypographyH2 } from "@/components/ui/typography";
 import { Separator } from "@/components/shadcn/separator";
+import { IStudent } from "@/features/students";
 import { useState } from "react";
 import { Badge } from "@/components/shadcn/badge";
-import { useQueries, useQuery } from "@tanstack/react-query";
-import { rpcTanStack } from "@/lib/orpc/client";
-import LoadingIndicator from "@/components/ui/loading-indicator";
 import EmptyState from "@/components/ui/empty-state";
-import ErrorState from "@/components/ui/error-state";
 
 export type IStudentDetailsTab = "exam" | "subject";
 
 export default function StudentDetails({
-  classId,
-  studentId,
+  student,
+  subjectList,
+  examData,
   defaultExamId,
   defaultSubjectId,
   defaultTab,
 }: {
-  classId: string;
-  studentId: string;
+  student: IStudent;
+  subjectList: ISubjectListItem[];
+  examData: IExamByEnrollmentId[];
   defaultExamId?: string;
   defaultSubjectId?: string;
   defaultTab?: IStudentDetailsTab;
 }) {
-  const studentQuery = useQuery(rpcTanStack.student.getById.queryOptions({ input: { classId, studentId } }));
-
-  const {
-    data: { examData, subjectList },
-    isError,
-    isPending,
-  } = useQueries({
-    queries: [
-      rpcTanStack.exam.getDataByEnrollmentId.queryOptions({
-        enabled: Boolean(studentQuery.data),
-        input: { enrollmentId: studentQuery.data?.enrollment.id ?? "" },
-      }),
-      rpcTanStack.subject.getListByEnrollmentId.queryOptions({
-        enabled: Boolean(studentQuery.data),
-        input: { id: studentQuery.data?.enrollment.id ?? "" },
-      }),
-    ],
-    combine: (result) => {
-      return {
-        data: { examData: result[0].data ?? [], subjectList: result[1].data ?? [] },
-        isError: result.some((res) => res.isError),
-        isPending: result.some((res) => res.isLoading),
-      };
-    },
-  });
-
   const [selectedExamId, setSelectedExamId] = useState<string>(defaultExamId || examData[0]?.id);
   const [selectedSubjectId, setSelectedSubjectId] = useState<string>(defaultSubjectId || subjectList[0]?.id);
   const [tab, setTab] = useState<IStudentDetailsTab>(defaultTab ?? "exam");
 
-  if (studentQuery.isPending || isPending) {
-    return (
-      <div className="w-full h-full">
-        <LoadingIndicator />
-      </div>
-    );
-  }
-
-  if (studentQuery.isError || isError) {
-    return <ErrorState type="normal" title="Error Occured" description="Error occured while getting student data" />;
-  }
-
-  const student = studentQuery.data;
   const selectedSubject = subjectList.find((subject) => subject.id === selectedSubjectId) || subjectList[0];
   const selectedExam = examData.find((exam) => exam.id === selectedExamId) || examData[0];
 

@@ -58,6 +58,45 @@ export class UserRepository {
     });
   }
 
+  async getProfileByUsername(username: string) {
+    return prisma.user.findUnique({
+      where: { username },
+      select: {
+        id: true,
+        username: true,
+        role: true,
+        teacher: {
+          select: {
+            id: true,
+            fullName: true,
+            phone: true,
+            classesAsClassTeacher: {
+              where: { gradeLevel: { academicYear: { isCurrent: true } } },
+              select: {
+                id: true,
+                name: true,
+                streamId: true,
+                gradeLevel: {
+                  select: {
+                    id: true,
+                    name: true,
+                    academicYear: {
+                      select: {
+                        id: true,
+                        name: true,
+                        isCurrent: true,
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+  }
+
   async update(username: string, data: UserUpdateInput) {
     return prisma.user.update({
       where: { username },

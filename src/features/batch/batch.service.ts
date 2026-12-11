@@ -45,6 +45,7 @@ export class BatchService {
       academicYearMap.get(academicYear.id)!.grades.push({
         id: grade.id,
         name: grade.name,
+        useStreams: grade.useStreams,
         classCount: grade.classes.length,
       });
     }

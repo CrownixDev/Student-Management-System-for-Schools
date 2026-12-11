@@ -21,6 +21,7 @@ export interface IBatch {
     grades: {
       id: GradeLevel["id"];
       name: GradeLevel["name"];
+      useStreams: boolean;
       classCount: number;
     }[];
   }[];

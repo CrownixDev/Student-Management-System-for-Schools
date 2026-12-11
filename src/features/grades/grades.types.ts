@@ -1,6 +1,6 @@
 import { Batch, GradeLevel } from "@/generated/prisma/client";
 import { GradeLevelGetPayload, GradeLevelSelect } from "@/generated/prisma/models";
-import { classListItemSelect, IClassListItem } from "../class";
+import { classListItemSelect, IClassListItem } from "../class/class.types";
 
 export const gradeListSelect = {
   id: true,

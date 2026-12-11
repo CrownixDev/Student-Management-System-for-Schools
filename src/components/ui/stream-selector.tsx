@@ -8,7 +8,7 @@ import { idParsers } from "@/lib/nuqs/id";
 import { useQuery } from "@tanstack/react-query";
 import ErrorState from "@/components/ui/error-state";
 
-export default function StreamSelector() {
+export default function StreamSelector({ resetHierarchy = false }: { resetHierarchy?: boolean } = {}) {
   const [{ streamId }, setParsers] = useQueryStates(idParsers);
   const { data: streamOptions, isPending, isError } = useQuery(rpcTanStack.stream.getAsOptions.queryOptions());
 
@@ -45,7 +45,13 @@ export default function StreamSelector() {
   }
 
   return (
-    <Select items={streamOptions} value={streamId} onValueChange={(val) => setParsers({ streamId: val })}>
+    <Select
+      items={streamOptions}
+      value={streamId}
+      onValueChange={(val) =>
+        setParsers(resetHierarchy ? { streamId: val, classId: null, studentId: null } : { streamId: val })
+      }
+    >
       <SelectTrigger className="w-full">
         <SelectValue placeholder="Select a Stream" />
       </SelectTrigger>

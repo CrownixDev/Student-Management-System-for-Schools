@@ -1,0 +1,26 @@
+"use client";
+
+import { IGradeWithClassesItem } from "@/features/grades";
+import { LinkIcon } from "lucide-react";
+import { useState } from "react";
+import TooltipButton from "@/components/ui/tooltip-button";
+import ClassBatchDialog from "../dialogs/class-batch-dialog";
+
+export default function ClassAssignBatchBtn({ grade }: { grade: IGradeWithClassesItem }) {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <>
+      <TooltipButton
+        tooltip="Assign grade to a batch"
+        type="button"
+        size="icon-sm"
+        variant="ghost"
+        onClick={() => setIsOpen(true)}
+      >
+        <LinkIcon />
+      </TooltipButton>
+      {isOpen && <ClassBatchDialog open={isOpen} onOpenChange={setIsOpen} grade={grade} />}
+    </>
+  );
+}

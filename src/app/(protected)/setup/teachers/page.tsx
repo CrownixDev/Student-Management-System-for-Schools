@@ -4,8 +4,8 @@ import { Suspense } from "react";
 import { PageLayout, PageLayoutContent } from "@/components/ui/page/page-layout";
 import { pageGuard } from "@/lib/auth/page-guard";
 import LoadingIndicator from "@/components/ui/loading-indicator";
-import TeachersSidebar from "@/components/setup/teachers/sidebar/teachers-sidebar";
-import TeacherDetails from "@/components/setup/teachers/teacher-details";
+import TeachersSidebar from "./_components/sidebar/teachers-sidebar";
+import TeacherDetails from "./_components/teacher-details";
 
 export default async function page({ searchParams }: PageProps<"/setup/teachers">) {
   await pageGuard(["admin", "mod"]);

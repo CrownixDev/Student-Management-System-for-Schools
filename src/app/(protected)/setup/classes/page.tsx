@@ -1,11 +1,11 @@
-import ClassDetails from "@/components/setup/classes/class-details";
-import ClassSidebar from "@/components/setup/classes/class-sidebar";
-import LoadingIndicator from "@/components/ui/loading-indicator";
-import { idCache } from "@/lib/nuqs/id";
-import { filterCache } from "@/lib/nuqs/filter";
-import { Suspense } from "react";
 import { PageLayout, PageLayoutContent } from "@/components/ui/page/page-layout";
+import { filterCache } from "@/lib/nuqs/filter";
 import { pageGuard } from "@/lib/auth/page-guard";
+import { Suspense } from "react";
+import { idCache } from "@/lib/nuqs/id";
+import LoadingIndicator from "@/components/ui/loading-indicator";
+import ClassSidebar from "./_components/sidebar/class-sidebar";
+import ClassDetails from "./_components/class-details";
 
 export default async function ClassesPage({ searchParams }: PageProps<"/setup/classes">) {
   await pageGuard(["admin", "mod"]);

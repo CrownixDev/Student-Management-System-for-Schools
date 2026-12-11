@@ -34,6 +34,10 @@ export const userProcedures = {
     return userService.getAllowListByUsername(context.user.username);
   }),
 
+  getProfile: userProcedure.use(roleGuard.adaptInput(() => ["all"])).handler(({ context }) => {
+    return userService.getProfileByUsername(context.user.username);
+  }),
+
   toggleActive: userProcedure
     .use(roleGuard.adaptInput(() => ["admin"]))
     .input(z.object({ username: z.string(), state: z.boolean() }))

@@ -127,8 +127,8 @@ export default function SetupLayout({ children }: LayoutProps<"/setup">) {
   }
 
   return (
-    <SidebarProvider>
-      <Sidebar collapsible="none" className="w-56 h-screen border-r border-sidebar-border">
+    <SidebarProvider className="h-full min-h-0!">
+      <Sidebar collapsible="none" className="h-full w-56 border-r border-sidebar-border">
         <SidebarHeader>
           <Link href="/setup">
             <TypographyH1>Setup</TypographyH1>
@@ -163,7 +163,7 @@ export default function SetupLayout({ children }: LayoutProps<"/setup">) {
         </SidebarContent>
         <SidebarFooter />
       </Sidebar>
-      <SidebarInset className="min-w-0">{children}</SidebarInset>
+      <SidebarInset className="h-full min-h-0 min-w-0 overflow-hidden">{children}</SidebarInset>
     </SidebarProvider>
   );
 }

@@ -5,10 +5,10 @@ import { filterCache } from "@/lib/nuqs/filter";
 import { studentFilterCach } from "@/features/students/student.cache";
 import LoadingIndicator from "@/components/ui/loading-indicator";
 import SearchInput from "@/components/ui/search-input";
-import StudentsTable from "@/components/setup/students/students-table";
-import StudentFilters from "@/components/setup/students/student-filters";
-import StudentsNewBtn from "@/components/setup/students/buttons/students-new-btn";
 import { pageGuard } from "@/lib/auth/page-guard";
+import StudentsNewBtn from "./_components/buttons/students-new-btn";
+import StudentFilters from "./_components/student-filters";
+import StudentsTable from "./_components/students-table";
 
 export default async function page({ searchParams }: PageProps<"/setup/students">) {
   await pageGuard(["admin", "mod"]);

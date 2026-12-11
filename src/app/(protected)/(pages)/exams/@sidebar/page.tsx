@@ -4,10 +4,10 @@ import { redirect } from "next/navigation";
 import { Sidebar } from "@/components/shadcn/sidebar";
 import { idCache } from "@/lib/nuqs/id";
 import { rpcClient } from "@/lib/orpc/client";
-import SidebarGradeContent from "@/components/pages/exams/sidebar/sidebar-grade-content";
-import SidebarClassContent from "@/components/pages/exams/sidebar/sidebar-class-content";
-import SidebarExamContent from "@/components/pages/exams/sidebar/sidebar-exam-content";
 import AppSidebarFooter from "@/components/ui/sidebar/sidebar-footer";
+import SidebarGradeContent from "../_components/sidebar/sidebar-grade-content";
+import SidebarClassContent from "../_components/sidebar/sidebar-class-content";
+import SidebarExamContent from "../_components/sidebar/sidebar-exam-content";
 
 export default async function page({ searchParams }: PageProps<"/exams">) {
   const { yearId, gradeId, classId, examId } = await idCache.parse(searchParams);

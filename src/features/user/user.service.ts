@@ -2,7 +2,7 @@ import "server-only";
 
 import { IQueryParams } from "@/lib/filter";
 import { UserRepository } from "./user.repository";
-import { IUser, IUserAllowList } from "./user.types";
+import { IUser, IUserAllowList, IUserProfile } from "./user.types";
 import { UserFilterRole, UserFilterStatus } from "./user.cache";
 import { prisma } from "@/lib/prisma";
 import { invalidActiveStateError, usernameRequiredError, userNotFoundError } from "./user.errors";
@@ -76,6 +76,38 @@ export class UserService {
       teacherId: user.teacherId,
       classes: list?.[0].map((item) => item.id) ?? [],
       classSubjects: list?.[1] ?? [],
+    };
+  }
+
+  async getProfileByUsername(username: string): Promise<IUserProfile> {
+    if (!username) {
+      throw new usernameRequiredError();
+    }
+
+    const user = await this.repository.getProfileByUsername(username);
+    if (!user) {
+      throw new userNotFoundError();
+    }
+
+    return {
+      id: user.id,
+      username: user.username,
+      role: user.role,
+      teacher: user.teacher
+        ? {
+            id: user.teacher.id,
+            fullName: user.teacher.fullName,
+            phone: user.teacher.phone,
+          }
+        : null,
+      assignedClasses:
+        user.teacher?.classesAsClassTeacher.map((cls) => ({
+          id: cls.id,
+          name: cls.name,
+          streamId: cls.streamId,
+          grade: cls.gradeLevel,
+          academicYear: cls.gradeLevel.academicYear,
+        })) ?? [],
     };
   }
 

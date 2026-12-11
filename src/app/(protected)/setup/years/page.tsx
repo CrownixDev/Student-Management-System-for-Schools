@@ -4,9 +4,9 @@ import { Suspense } from "react";
 import { filterCache } from "@/lib/nuqs/filter";
 import SearchInput from "@/components/ui/search-input";
 import LoadingIndicator from "@/components/ui/loading-indicator";
-import YearsNewBtn from "@/components/setup/years/buttons/years-new-btn";
-import YearsContent from "@/components/setup/years/years-content";
 import { pageGuard } from "@/lib/auth/page-guard";
+import YearsNewBtn from "./_components/buttons/years-new-btn";
+import YearsContent from "./_components/years-content";
 
 export default async function page({ searchParams }: PageProps<"/setup/years">) {
   await pageGuard(["admin", "mod"]);

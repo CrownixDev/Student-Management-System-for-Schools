@@ -3,9 +3,9 @@ import { Suspense } from "react";
 import { filterCache } from "@/lib/nuqs/filter";
 import { PageLayout, PageLayoutContent } from "@/components/ui/page/page-layout";
 import { pageGuard } from "@/lib/auth/page-guard";
-import ExamsSidebar from "@/components/setup/exams/sidebar/exams-sidebar";
 import LoadingIndicator from "@/components/ui/loading-indicator";
-import ExamsDetails from "@/components/setup/exams/exams-details";
+import ExamsSidebar from "./_components/sidebar/exams-sidebar";
+import ExamsDetails from "./_components/exams-details";
 
 export default async function Page({ searchParams }: PageProps<"/setup/exams">) {
   await pageGuard(["admin", "mod"]);

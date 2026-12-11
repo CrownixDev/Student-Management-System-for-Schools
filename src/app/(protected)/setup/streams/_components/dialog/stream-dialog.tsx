@@ -15,7 +15,7 @@ import { revalidateCache } from "@/lib/actions";
 import { isDefinedError } from "@orpc/client";
 import { IStreamListItem } from "@/features/streams";
 import { streamSchema } from "@/features/streams/stream.schema";
-import DeleteConfirmationDialog from "@/components/dialog/delete-confirmation-dialog";
+import DeleteConfirmationDialog from "@/components/dialogs/delete-confirmation-dialog";
 import z from "zod";
 
 interface StreamDialogProps {

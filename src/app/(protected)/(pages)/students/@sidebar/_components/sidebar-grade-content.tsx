@@ -11,10 +11,10 @@ import { GraduationCapIcon } from "lucide-react";
 import { idCache } from "@/lib/nuqs/id";
 import { safe } from "@orpc/client";
 import { rpcClient } from "@/lib/orpc/client";
-import YearBatchSelectorDialog from "@/components/dialog/sidebar/year-batch-selector-dialog";
 import EmptyState from "@/components/ui/empty-state";
 import ErrorState from "@/components/ui/error-state";
 import SidebarGradeButton from "./sidebar-grade-button";
+import YearBatchSelectorDialog from "../../../_components/year-batch-selector-dialog";
 
 export default async function SidebarGradeContent() {
   const { yearId, batchId } = idCache.all();

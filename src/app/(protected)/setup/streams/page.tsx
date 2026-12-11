@@ -4,9 +4,9 @@ import { Suspense } from "react";
 import { PageLayout, PageLayoutContent, PageLayoutHeader } from "@/components/ui/page/page-layout";
 import { pageGuard } from "@/lib/auth/page-guard";
 import LoadingIndicator from "@/components/ui/loading-indicator";
-import StreamNewBtn from "@/app/(protected)/setup/streams/_components/buttons/stream-new-btn";
+import StreamNewBtn from "./_components/buttons/stream-new-btn";
 import SearchInput from "@/components/ui/search-input";
-import StreamTable from "@/app/(protected)/setup/streams/_components/stream-table";
+import StreamTable from "./_components/stream-table";
 
 export default async function Page({ searchParams }: PageProps<"/setup/streams">) {
   await pageGuard(["admin", "mod"]);

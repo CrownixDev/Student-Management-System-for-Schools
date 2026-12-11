@@ -5,11 +5,11 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { idCache } from "@/lib/nuqs/id";
 import { safe } from "@orpc/client";
-import StudentDetails from "@/components/pages/classes/student-details";
-import ClassSidebar from "@/components/pages/classes/class-sidebar";
+import StudentDetails from "@/components/student-details/student-details";
 import EmptyState from "@/components/ui/empty-state";
 import LoadingIndicator from "@/components/ui/loading-indicator";
 import ErrorState from "@/components/ui/error-state";
+import ClassSidebar from "./_components/class-sidebar";
 
 export default async function page({ searchParams }: PageProps<"/students">) {
   const { yearId, batchId, gradeId, classId, studentId } = await idCache.parse(searchParams);

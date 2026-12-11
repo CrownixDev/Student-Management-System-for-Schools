@@ -3,12 +3,12 @@ import { IExamClassData, IExamListItem, IExamSubject } from "@/features/exams";
 import { IAcademicYear } from "@/features/academic-years";
 import { MousePointerClickIcon } from "lucide-react";
 import { IClass } from "@/features/class";
-import { ExamMarksPage } from "@/components/pages/exams/exam-marks-page";
 import { redirect } from "next/navigation";
 import { idCache } from "@/lib/nuqs/id";
 import { rpcClient } from "@/lib/orpc/client";
-import ExamResultsPage from "@/components/pages/exams/exam-results-page";
 import EmptyState from "@/components/ui/empty-state";
+import { ExamMarksPage } from "./_components/exam-marks-page";
+import ExamResultsPage from "./_components/exam-results-page";
 
 export default async function page({ searchParams }: PageProps<"/exams">) {
   const { yearId, gradeId, classId, examId } = await idCache.parse(searchParams);

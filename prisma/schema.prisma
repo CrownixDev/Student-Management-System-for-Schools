@@ -8,6 +8,7 @@ datasource db {
 }
 
 // ENUMS
+
 enum Gender {
   male
   female
@@ -72,6 +73,7 @@ model AcademicYear {
 }
 
 // O/L | A/L Grouping
+
 model Batch {
   id String @id @default(uuid())
 
@@ -96,6 +98,7 @@ model Stream {
 }
 
 // School Grade
+
 model GradeLevel {
   id             String  @id @default(uuid())
   academicYearId String
@@ -180,6 +183,7 @@ model Class {
 }
 
 // This will act as a templete for student subject enrollment. 
+
 model ClassSubject {
   id String @id @default(uuid())
 
@@ -235,6 +239,7 @@ model StudentJsonField {
 }
 
 // A student in one class for one academic year.
+
 model Enrollment {
   id String @id @default(uuid())
 
@@ -258,6 +263,7 @@ model Enrollment {
 }
 
 // What subjects in which medium a student learn during a acadamic year.
+
 model EnrollmentSubject {
   id String @id @default(uuid())
 
@@ -337,10 +343,15 @@ model Mark {
 model User {
   id String @id @default(uuid())
 
-  username     String   @unique
-  passwordHash String
-  role         UserRole @default(admin)
-  isActive     Boolean  @default(true)
+  name            String
+  email           String
+  emailVerified   Boolean  @default(false)
+  image           String?
+  username        String   @unique
+  displayUsername String?
+  passwordHash    String
+  role            UserRole @default(admin)
+  isActive        Boolean  @default(true)
 
   refreshTokenHash      String? @unique
   refreshTokenExpiresAt String?
@@ -348,6 +359,60 @@ model User {
   teacherId String?  @unique // link login to a teacher record
   teacher   Teacher? @relation(fields: [teacherId], references: [id])
 
+  sessions Session[]
+  accounts Account[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@unique([email])
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([token])
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
 }
